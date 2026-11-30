@@ -4227,6 +4227,20 @@ var ADMIN_SECTIONS_DEF = [
   { key: "schemas",   label: "📐 Schéma unifilaire et/ou de position (+ facteurs d'influence)", color: "#2c3e50" },
 ];
 
+// Libellés des sections documents : le nom par défaut peut être remplacé par feuille (admin.labels[key]).
+// Source unique pour l'onglet Admin, la page AS-Built et le PDF AS-Built.
+function adminPlainLabel(l) { return String(l || "").replace(/^\S+\s/, ""); }
+function adminAllSecDefs(admin) {
+  var a = admin || {};
+  var ov = a.labels || {};
+  var built = ADMIN_SECTIONS_DEF.map(function(d) {
+    var o = ov[d.key] && String(ov[d.key]).trim();
+    return { key: d.key, label: o || adminPlainLabel(d.label), color: d.color };
+  });
+  var cust = (a.customSections || []).map(function(cs) { return { key: cs.key, label: cs.label, color: cs.color }; });
+  return built.concat(cust);
+}
+
 var CUSTOM_SECTION_COLORS = ["#e67e22","#1abc9c","#3498db","#e91e63","#607d8b","#795548","#ff5722","#9c27b0"];
 var FILE_ICONS = { pdf:"📄", xlsx:"📊", xls:"📊", dwg:"📐", dxf:"📐", docx:"📝", doc:"📝", png:"🖼️", jpg:"🖼️", jpeg:"🖼️", default:"📎" };
 function fileIcon(name) { var ext = (name||"").split(".").pop().toLowerCase(); return FILE_ICONS[ext] || FILE_ICONS.default; }
@@ -4234,8 +4248,10 @@ function fmtSize(bytes) { if (!bytes) return ""; if (bytes < 1024) return bytes 
 
 // ── Single document section (extracted to avoid hooks-inside-map issue) ──────
 function AdminSection({ secDef, sec, isUp, editNote, noteVal, setNoteVal,
-    onFiles, onRemoveDoc, onSaveNote, onEditNote, onSectionNoteChange, onDeleteSection }) {
+    onFiles, onRemoveDoc, onSaveNote, onEditNote, onSectionNoteChange, onDeleteSection, onRename }) {
   var [dragOver, setDragOver] = React.useState(false);
+  var [renaming, setRenaming] = React.useState(false);
+  var [nameVal, setNameVal] = React.useState("");
   var fileInputRef = React.useRef();
   var docs = (sec && sec.docs) || [];
 
@@ -4248,10 +4264,31 @@ function AdminSection({ secDef, sec, isUp, editNote, noteVal, setNoteVal,
       {/* Header */}
       <div style={{ background: secDef.color + "12", borderBottom: "1px solid " + secDef.color + "33",
         padding: "10px 14px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div style={{ fontWeight: 700, fontSize: 12, color: secDef.color, display: "flex", alignItems: "center", gap: 6 }}>
-          {secDef.label}
-          {docs.length > 0 && <span style={{ background: secDef.color + "22", borderRadius: 10, padding: "1px 8px", fontSize: 11 }}>{docs.length}</span>}
-        </div>
+        {renaming ? (
+          <div style={{ display: "flex", alignItems: "center", gap: 6, flex: 1, minWidth: 0, marginRight: 8 }}>
+            <input autoFocus value={nameVal} onChange={function(e){ setNameVal(e.target.value); }}
+              onKeyDown={function(e){ if (e.key === "Enter") { onRename(nameVal); setRenaming(false); } else if (e.key === "Escape") setRenaming(false); }}
+              placeholder="Nom de la section"
+              style={{ flex: 1, minWidth: 0, maxWidth: 360, fontSize: 16, fontWeight: 600, padding: "6px 10px", border: "1px solid " + secDef.color, borderRadius: 8 }} />
+            <button onClick={function(){ onRename(nameVal); setRenaming(false); }} title="Valider" aria-label="Valider"
+              style={{ background: secDef.color, color: WHITE, border: "none", borderRadius: 8, width: 36, height: 36, fontSize: 15, cursor: "pointer", flexShrink: 0 }}>✓</button>
+            <button onClick={function(){ setRenaming(false); }} title="Annuler" aria-label="Annuler"
+              style={{ background: "none", border: "1px solid " + BORDER, color: MUTED, borderRadius: 8, width: 36, height: 36, fontSize: 14, cursor: "pointer", flexShrink: 0 }}>✕</button>
+            {secDef.overridden && (
+              <button onClick={function(){ onRename(""); setRenaming(false); }} title="Rétablir le nom d'origine"
+                style={{ background: "none", border: "none", color: secDef.color, fontSize: 11, fontWeight: 700, cursor: "pointer", whiteSpace: "nowrap", padding: "4px 2px" }}>Nom d'origine</button>
+            )}
+          </div>
+        ) : (
+          <div style={{ fontWeight: 700, fontSize: 12, color: secDef.color, display: "flex", alignItems: "center", gap: 6, minWidth: 0, flexWrap: "wrap" }}>
+            {secDef.label}
+            {docs.length > 0 && <span style={{ background: secDef.color + "22", borderRadius: 10, padding: "1px 8px", fontSize: 11 }}>{docs.length}</span>}
+            {onRename && (
+              <button onClick={function(){ setNameVal(secDef.plain || ""); setRenaming(true); }} title="Renommer cette section" aria-label="Renommer cette section"
+                style={{ background: "none", border: "none", color: secDef.color, opacity: 0.7, cursor: "pointer", fontSize: 14, padding: "4px 6px", minWidth: 32, minHeight: 32, lineHeight: 1 }}>✎</button>
+            )}
+          </div>
+        )}
         <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
           {onDeleteSection && (
             <button onClick={onDeleteSection} title="Supprimer cette section"
@@ -4428,7 +4465,24 @@ function AdminTab({ data, setData }) {
     });
   }
 
-  var allSections = ADMIN_SECTIONS_DEF.concat(customSections);
+  var labelOv = admin.labels || {};
+  var allSections = ADMIN_SECTIONS_DEF.map(function(d) {
+    var o = labelOv[d.key] && String(labelOv[d.key]).trim();
+    return Object.assign({}, d, { label: d.label.split(" ")[0] + " " + (o || adminPlainLabel(d.label)), overridden: !!o, plain: o || adminPlainLabel(d.label) });
+  }).concat(customSections.map(function(cs) { return Object.assign({}, cs, { plain: cs.label }); }));
+  function renameSection(key, name) {
+    name = String(name || "").trim();
+    if (key.indexOf("custom_") === 0) {
+      if (!name) return;
+      setAdmin(function(a){ return Object.assign({}, a, { customSections: (a.customSections||[]).map(function(cs){ return cs.key === key ? Object.assign({}, cs, { label: name }) : cs; }) }); });
+      return;
+    }
+    setAdmin(function(a){
+      var labels = Object.assign({}, a.labels || {});
+      if (name) labels[key] = name; else delete labels[key];
+      return Object.assign({}, a, { labels: labels });
+    });
+  }
 
   return (
     <div style={{ paddingBottom: 40 }}>
@@ -4475,6 +4529,7 @@ function AdminTab({ data, setData }) {
             onEditNote={setEditNote}
             onSectionNoteChange={setSectionNote}
             onDeleteSection={isCustom ? function(){ deleteCustomSection(secDef.key); } : null}
+            onRename={function(name){ renameSection(secDef.key, name); }}
           />
         );
       })}
@@ -7004,14 +7059,7 @@ function generateAsBuilt(data, logoSrc, sheetLabel) {
 
   // Admin docs · skip empty sections
   var adminSections = [];
-  var adminSecDefs = [
-    { key:"rgie",      label:"Rapport de conformité RGIE" },
-    { key:"asbuilt",   label:"Dossiers AS-Built" },
-    { key:"grd",       label:"Documents GRD" },
-    { key:"stabilite", label:"Rapport de stabilité" },
-    { key:"fiches",    label:"Fiches techniques" },
-  ];
-  ((data.admin&&data.admin.customSections)||[]).forEach(function(cs){ adminSecDefs.push({ key:cs.key, label:cs.label }); });
+  var adminSecDefs = adminAllSecDefs(data.admin);
   adminSecDefs.forEach(function(def) {
     var sec = ((data.admin||{}).sections||{})[def.key];
     if (sec && sec.docs && sec.docs.length > 0) adminSections.push({ label:def.label, docs:sec.docs, note:sec.note||"" });
@@ -7845,15 +7893,7 @@ function AsBuiltViewer({ wgeUser }) {
   var dcSecs  = data ? collectAllSectionPhotos(data.dc&&data.dc.photos, DC_SECTIONS, "DC", data.dc).map(function(s){ return Object.assign({tabColor:DC_COLOR},s); }) : [];
   var acSecs  = data ? collectAllSectionPhotos(data.ac&&data.ac.photos, AC_SECTIONS, "AC").map(function(s){ return Object.assign({tabColor:AC_COLOR},s); }) : [];
   var genPh   = data ? (data.photosGenerales||[]).filter(function(p){ return p&&p.url; }) : [];
-  var adminSecDefs = [
-    { key:"rgie",      label:"Rapport RGIE" },
-    { key:"asbuilt",   label:"Dossiers AS-Built" },
-    { key:"grd",       label:"Documents GRD" },
-    { key:"stabilite", label:"Rapport de stabilité" },
-    { key:"fiches",    label:"Fiches techniques" },
-  ];
-  if (data&&data.admin&&data.admin.customSections)
-    (data.admin.customSections||[]).forEach(function(cs){ adminSecDefs.push({ key:cs.key, label:cs.label }); });
+  var adminSecDefs = adminAllSecDefs(data && data.admin);
   var adminSecs = data ? adminSecDefs.filter(function(d){
     var s = ((data.admin||{}).sections||{})[d.key];
     return s && s.docs && s.docs.length > 0;
