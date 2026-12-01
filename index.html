@@ -7898,7 +7898,8 @@ function AsBuiltViewer({ wgeUser }) {
     var s = ((data.admin||{}).sections||{})[d.key];
     return s && s.docs && s.docs.length > 0;
   }).map(function(d){
-    return { label:d.label, docs:((data.admin||{}).sections||{})[d.key].docs };
+    var sec = ((data.admin||{}).sections||{})[d.key];
+    return { key:d.key, label:d.label, docs:sec.docs, note:(sec.note||"").trim() };
   }) : [];
 
   var curSheet = sheets.find(function(s){ return s.id===activeId; });
@@ -8187,6 +8188,25 @@ function AsBuiltViewer({ wgeUser }) {
                 {adminSecs.map(function(s, i){ return (
                   <div key={i} style={{ marginBottom:16 }}>
                     <div style={{ fontWeight:600, fontSize:13, color:"#8e44ad", marginBottom:8 }}>{s.label}</div>
+                    {s.note && (function(){
+                      // Note de section : masquée au client par défaut, à activer par un membre We Green (clé "shownnote:" dans la sélection)
+                      var noteKey = "shownnote:" + s.key;
+                      var shown = !!(hiddenPhotos && hiddenPhotos[noteKey]);
+                      if (!isViewerWGE && !shown) return null;
+                      return (
+                        <div className={shown ? "" : "ab-no-print"} style={{ marginBottom:10, padding:"10px 12px", borderRadius:8,
+                          background: shown ? "#f6f0fa" : "#fafaf8", border:"1px solid " + (shown ? "#d7bde2" : "#e0e0d8") }}>
+                          <div style={{ fontSize:13, lineHeight:1.5, color:"#333", whiteSpace:"pre-wrap" }}>{s.note}</div>
+                          {isViewerWGE && (
+                            <label className="ab-no-print" style={{ display:"inline-flex", alignItems:"center", gap:8, marginTop:8, minHeight:32, cursor:"pointer", fontSize:12, fontWeight:600, color: shown ? "#6c3483" : "#888" }}>
+                              <input type="checkbox" checked={shown} onChange={function(){ onTogglePhoto(noteKey); }}
+                                style={{ width:18, height:18, accentColor:"#8e44ad", cursor:"pointer" }} />
+                              {shown ? "Note visible par le client" : "Note masquée au client"}
+                            </label>
+                          )}
+                        </div>
+                      );
+                    })()}
                     {s.docs.map(function(d, j){ return <DocCard key={j} doc={d} isWGE={isViewerWGE} />; })}
                   </div>
                 );})}
