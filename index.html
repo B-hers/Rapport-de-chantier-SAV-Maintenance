@@ -2526,10 +2526,9 @@ function renderPhotoSection(cats, photos, setPhotos) {
     return (
       <div key={cat.key}>
         {hints.length > 0 && (
-          <div style={{ marginBottom: 6, padding: "6px 10px", background: "#fffdf0",
-            border: "1px solid #e8e0b0", borderRadius: 7, fontSize: 11, color: "#856404" }}>
-            <strong>📌 Attendu dans cette zone :</strong>
-            <ul style={{ margin: "4px 0 0 0", paddingLeft: 16 }}>
+          <div style={{ marginBottom: 8, padding: "2px 0 2px 10px", borderLeft: "3px solid " + GREEN_MID, fontSize: 12, color: "#555", lineHeight: 1.5 }}>
+            <strong style={{ color: "#333" }}>Attendu dans cette zone</strong>
+            <ul style={{ margin: "2px 0 0 0", paddingLeft: 16 }}>
               {hints.map(function(h, hi){ return <li key={hi}>{h}</li>; })}
             </ul>
           </div>
@@ -2573,16 +2572,16 @@ function RulesPanel({ rules, color }) {
   if (!rules || rules.length === 0) return null;
   return (
     <div style={{ marginBottom: 12 }}>
-      <button onClick={function(){ setOpen(function(o){ return !o; }); }}
-        style={{ width: "100%", padding: "7px 12px", background: open ? (color||DC_COLOR)+"1a" : (color||DC_COLOR)+"0d",
-          border: "1px solid "+(color||DC_COLOR)+"44", borderRadius: open ? "7px 7px 0 0" : 7, color: color||DC_COLOR,
-          fontWeight: 600, fontSize: 12, cursor: "pointer", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "inherit" }}>
-        <span>📋 Rappel des règles</span>
+      <button onClick={function(){ setOpen(function(o){ return !o; }); }} aria-expanded={open}
+        style={{ padding: "6px 12px", minHeight: 36, background: open ? (color||DC_COLOR)+"14" : WHITE,
+          border: "1px solid "+(color||DC_COLOR)+"55", borderRadius: open ? "999px" : 999, color: color||DC_COLOR,
+          fontWeight: 600, fontSize: 12, cursor: "pointer", display: "inline-flex", gap: 8, alignItems: "center", fontFamily: "inherit" }}>
+        <span>Rappel des règles</span>
         <span style={{ fontSize: 10, transform: open ? "rotate(180deg)" : "none", transition: "transform 0.2s" }}>▼</span>
       </button>
       {open && (
-        <div style={{ background: (color||DC_COLOR)+"08", border: "1px solid "+(color||DC_COLOR)+"33", borderTop: "none",
-          borderRadius: "0 0 7px 7px", padding: "10px 14px" }}>
+        <div style={{ background: (color||DC_COLOR)+"08", border: "1px solid "+(color||DC_COLOR)+"33", marginTop: 8,
+          borderRadius: 10, padding: "10px 14px" }}>
           {rules.map(function(r, i) {
             return (
               <div key={i} style={{ marginBottom: i < rules.length-1 ? 10 : 0 }}>
@@ -8708,11 +8707,28 @@ function SearchRapports({ onClose, currentRef }) {
 // ── HeaderSection ─────────────────────────────────────
 function HeaderSection({ data, setData, onLoad, onPrefill, prefillMsg, loading }) {
   var [refInput, setRefInput] = useState(data.meta.ref||"");
+  // Sur téléphone, la fiche d'identification se replie dès que la référence et le client sont renseignés
+  var [idOpen, setIdOpen] = useState(true);
+  var [idAuto, setIdAuto] = useState(true);
+  useEffect(function(){
+    var ae = document.activeElement;
+    var typing = ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName);
+    if (idAuto && !typing && window.innerWidth < 640 && data.meta.ref && data.meta.client) { setIdOpen(false); setIdAuto(false); }
+  }, [data.meta.ref, data.meta.client]);
   function setMeta(key, val) { setData(function(prev){ var n=Object.assign({},prev); n.meta=Object.assign({},prev.meta); n.meta[key]=val; return n; }); }
   return (
     <div style={{ background: WHITE, padding: "14px", borderBottom: "1px solid #e8e8e4" }}>
-      <div style={{ fontWeight: 700, fontSize: 12, color: GREEN, marginBottom: 12, textTransform: "uppercase", letterSpacing: "0.07em" }}>📋 Identification du chantier</div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
+      <button type="button" onClick={function(){ setIdOpen(!idOpen); setIdAuto(false); }} aria-expanded={idOpen}
+        style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "none", border: "none", padding: "0 0 " + (idOpen ? 12 : 0) + "px", cursor: "pointer", textAlign: "left", fontFamily: "inherit", minHeight: 32 }}>
+        <span style={{ fontWeight: 700, fontSize: 14, color: GREEN, whiteSpace: "nowrap" }}>Identification du chantier</span>
+        {!idOpen && (
+          <span style={{ flex: 1, minWidth: 0, fontSize: 13, color: MUTED, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {[data.meta.ref, data.meta.client, data.meta.pm].filter(Boolean).join(" · ")}
+          </span>
+        )}
+        <span style={{ marginLeft: "auto", color: MUTED, fontSize: 12, whiteSpace: "nowrap" }}>{idOpen ? "Replier ▴" : "Modifier ▾"}</span>
+      </button>
+      {idOpen && <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 10 }}>
         <div>
           <label style={{ fontSize: 12, color: MUTED, fontWeight: 500, marginBottom: 4, display: "block" }}>Référence chantier *</label>
           <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
@@ -8759,7 +8775,7 @@ function HeaderSection({ data, setData, onLoad, onPrefill, prefillMsg, loading }
               placeholder="Nom de la tâche" />
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }
@@ -11973,7 +11989,7 @@ function App() {
         <div style={{ flex: 1 }}>
           <div style={{ fontWeight: 700, fontSize: 15 }}>Rapport de Chantier</div>
           <div style={{ fontSize: 11, opacity: 0.8 }}>
-            {data.meta.nom_tache ? data.meta.nom_tache : "Rapport de Chantier"}
+            {data.meta.nom_tache ? data.meta.nom_tache : (data.meta.ref ? data.meta.ref : "We Green Energy")}
           </div>
         </div>
         <div className="wge-hdr-actions" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
