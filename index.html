@@ -9304,7 +9304,9 @@ async function parseBonDeCommande(file) {
         var t2 = ln2.text;
         if (/^(Belgique|France|Pays-Bas|Luxembourg)$/i.test(t2)) break;
         if (/^Adresse\s+de/i.test(t2)) break;
+        if (/^(Montant|Total|Sous-total|Base\b|Taxes?\b|Date\b|Description|D.signation|Quantit|Conditions|Mode de paiement|R.f.rence|Votre)/i.test(t2) || /\d[\d .]*,\d{2}\s*\u20ac/.test(t2)) break;
         if (/^(We Green|We Cover|Ikaroslaan|Zaventem|Belgium|\+\d)/i.test(t2)) continue;
+        if (shipLines.length && shipLines[shipLines.length-1] === t2) continue;
         shipLines.push(t2);
       }
       if (shipLines.length) {
@@ -9329,7 +9331,7 @@ async function parseBonDeCommande(file) {
     }
     if (clientBlock.length) {
       out.client = clientBlock[0] || "";
-      out.adresse = clientBlock.slice(1).filter(function(t){ return !/^(TVA|Belgi)/i.test(t); }).join(", ");
+      out.adresse = clientBlock.slice(1).filter(function(t){ return !/^(TVA|Belgi|Montant|Total|Sous-total)/i.test(t) && !/\d[\d .]*,\d{2}\s*\u20ac/.test(t); }).join(", ");
     }
   }
 
