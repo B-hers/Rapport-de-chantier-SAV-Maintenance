@@ -67,7 +67,7 @@ button { font-family: inherit; cursor: pointer; }
 .locked-section input,
 .locked-section select,
 .locked-section textarea,
-.locked-section button:not(.photo-action):not([data-lightbox]) {
+.locked-section button:not(.photo-action):not([data-lightbox]):not(.ui2-keep) {
   pointer-events: none !important;
   opacity: 0.6;
 }
@@ -92,6 +92,295 @@ button { font-family: inherit; cursor: pointer; }
   button { min-height: 44px; padding: 10px 16px; }
   * { -webkit-tap-highlight-color: transparent; }
 }
+</style>
+<!-- ═══ Interface v2 (bêta) · activée par ?ui=2, désactivée par ?ui=1 · mémorisée sur l'appareil ═══
+     N'affecte que l'app We Green (pas We Cover, pas AS-Built / vue client). Aucune donnée modifiée. -->
+<script>
+(function(){
+  try {
+    var p = new URLSearchParams(window.location.search);
+    if (p.get("ui") === "2") localStorage.setItem("wge_ui", "2");
+    else if (p.get("ui") === "1") localStorage.removeItem("wge_ui");
+    var on = localStorage.getItem("wge_ui") === "2";
+    var isWC = /^WC[-_]/i.test(p.get("ref") || "") || p.get("app") === "wcover";
+    var isClient = p.get("client") === "1" || p.get("asbuilt") === "1" || p.get("view") === "client";
+    window.WGE_UI2 = !!(on && !isWC && !isClient);
+    if (window.WGE_UI2) document.documentElement.classList.add("ui2");
+    // Page de travail AS-Built (?asbuilt=1) : seule la barre d'outils interne change. Jamais la vue client.
+    window.WGE_UI2_AB = !!(on && !isWC && p.get("asbuilt") === "1" && p.get("client") !== "1" && p.get("view") !== "client" && !p.get("preview"));
+    if (window.WGE_UI2_AB) document.documentElement.classList.add("ui2ab");
+  } catch(e) { window.WGE_UI2 = false; }
+})();
+</script>
+<style>
+/* Hallmark · redesign: restyle (app screen, We Green DC/AC/Admin/SAV/Maintenance) · theme: brand (We Green #1B6B3A on #f4f4f0) · shape: app screen
+   critique: one green for action and selection; red only for NOK and errors; DC/AC kept as thin markers; system sans for speed on site.
+   waive 48: the legacy inline styles keep their literals; ui2 maps them through tokens below. */
+html.ui2, html.ui2ab {
+  --wg-green: #1B6B3A; --wg-green-ink: #14532d; --wg-green-tint: #f0f7f2; --wg-green-line: #cfe3d5;
+  --wg-bg: #f4f4f0; --wg-surface: #ffffff; --wg-surface-2: #fafaf7;
+  --wg-ink: #1a1a1a; --wg-ink-2: #45453f; --wg-ink-3: #5f5f58; --wg-line: #deded6; --wg-line-2: #ebebe5;
+  --wg-ok: #1e7d43; --wg-ok-tint: #eef8f1; --wg-nok: #c0392b; --wg-nok-tint: #fdf0ee;
+  --wg-wait: #9a6100; --wg-wait-tint: #fff6e5; --wg-na: #6b6b64; --wg-na-tint: #f1f1ec;
+  --wg-dc: #2f80c4; --wg-ac: #c94435;
+  --wg-r-sm: 6px; --wg-r: 10px; --wg-r-lg: 14px;
+  --wg-font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --wg-dur: 140ms;
+}
+html.ui2, html.ui2 body { overflow-x: clip; }
+html.ui2 ::selection { background: var(--wg-green-line); color: var(--wg-ink); }
+html.ui2 #root { font-family: var(--wg-font); color: var(--wg-ink); }
+html.ui2 #root input, html.ui2 #root select, html.ui2 #root textarea { border-color: var(--wg-line); caret-color: var(--wg-green); }
+html.ui2 #root input::placeholder, html.ui2 #root textarea::placeholder { color: var(--wg-ink-3); opacity: 1; }
+html.ui2 #root :focus-visible { outline: 2px solid var(--wg-green); outline-offset: 2px; transition: none; }
+html.ui2 #root input:focus-visible, html.ui2 #root select:focus-visible, html.ui2 #root textarea:focus-visible { outline-offset: 0; }
+html.ui2 #root button:not(:disabled):active { transform: translateY(1px); }
+html.ui2 #root button:disabled { cursor: not-allowed; }
+html.ui2 #root .tnum, html.ui2 #root input[type=number] { font-variant-numeric: tabular-nums; }
+
+/* Lisibilité sur chantier : plus de texte sous 12px, plus de gris clair illisible au soleil */
+html.ui2 #root [style*="font-size: 9px"], html.ui2 #root [style*="font-size: 10px"], html.ui2 #root [style*="font-size: 11px"] { font-size: 12px !important; }
+html.ui2 #root [style*="; color: rgb(170, 170, 170)"], html.ui2 #root [style^="color: rgb(170, 170, 170)"],
+html.ui2 #root [style*="; color: rgb(153, 153, 153)"], html.ui2 #root [style^="color: rgb(153, 153, 153)"],
+html.ui2 #root [style*="; color: rgb(187, 187, 187)"], html.ui2 #root [style^="color: rgb(187, 187, 187)"],
+html.ui2 #root [style*="; color: rgb(136, 136, 136)"], html.ui2 #root [style^="color: rgb(136, 136, 136)"],
+html.ui2 #root [style*="; color: rgb(102, 102, 102)"], html.ui2 #root [style^="color: rgb(102, 102, 102)"] { color: var(--wg-ink-3) !important; }
+@media (max-width: 640px) {
+  html.ui2 #root [style*="font-size: 12px"] { font-size: 13px !important; }
+  html.ui2 #root button { min-height: 44px; }
+}
+
+/* ── En-tête ── */
+html.ui2 .ui2-hdr { background: #fff; color: var(--wg-ink); display: flex; align-items: center; gap: 14px; padding: 8px max(16px, calc((100% - 1360px) / 2 + 14px)); min-height: 64px; border-top: 4px solid var(--wg-green); border-bottom: 1px solid var(--wg-line); }
+html.ui2 .ui2-hdr-logo { height: 42px; width: auto; flex-shrink: 0; display: block; }
+html.ui2 .ui2-hdr-div { width: 1px; align-self: stretch; margin: 6px 0; background: var(--wg-line); flex-shrink: 0; }
+html.ui2 .ui2-hdr-title { flex: 1; min-width: 0; }
+html.ui2 .ui2-hdr-title b { display: block; font-size: 17px; line-height: 1.2; color: var(--wg-green-ink, var(--wg-green)); }
+html.ui2 .ui2-hdr-title span { display: block; font-size: 13px; color: var(--wg-ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ui2 .ui2-hdr-actions { display: flex; align-items: center; gap: 2px; }
+html.ui2 .ui2-hbtn { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 10px; border-radius: var(--wg-r-sm); border: 0; background: transparent; color: var(--wg-ink-2); font: 600 13px/1 var(--wg-font); cursor: pointer; transition: background-color var(--wg-dur) ease-out, color var(--wg-dur) ease-out; white-space: nowrap; }
+html.ui2 .ui2-hbtn svg { color: var(--wg-green); }
+html.ui2 .ui2-hbtn:hover { background: var(--wg-ok-tint); color: var(--wg-ink); }
+html.ui2 .ui2-hbtn[aria-pressed="true"] { background: var(--wg-ok-tint); color: var(--wg-green); }
+html.ui2 .ui2-hbtn:disabled { opacity: .45; }
+html.ui2 .ui2-hbtn.is-strong { background: var(--wg-green); color: #fff; margin-left: 4px; }
+html.ui2 .ui2-hbtn.is-strong svg { color: #fff; }
+html.ui2 .ui2-hbtn.is-strong:hover { background: #155a30; color: #fff; }
+html.ui2 .ui2-hbtn-user { margin-left: 8px; border: 1px solid var(--wg-line); border-radius: 999px; padding: 0 12px; }
+html.ui2 .ui2-hdr :focus-visible { outline: 2px solid var(--wg-green); outline-offset: 2px; }
+html.ui2 .ui2-more { color: var(--wg-ink); }
+html.ui2 .ui2-more svg { color: var(--wg-ink); }
+html.ui2 .ui2-more { display: none; }
+@media (max-width: 1179px) {
+  html.ui2 .ui2-hdr-actions { display: none; }
+  html.ui2 .ui2-more { display: inline-flex; }
+  html.ui2 .ui2-hdr { padding: 6px 6px 6px 12px; gap: 10px; min-height: 58px; }
+  html.ui2 .ui2-hdr-logo { height: 32px; }
+}
+/* Panneau d'actions (mobile) et menu utilisateur */
+html.ui2 .ui2-sheet-bg { position: fixed; inset: 0; background: rgba(20,20,18,.42); z-index: 10000; display: flex; align-items: flex-end; justify-content: center; }
+html.ui2 .ui2-sheet { background: var(--wg-surface); width: 100%; max-width: 480px; border-radius: var(--wg-r-lg) var(--wg-r-lg) 0 0; padding: 8px 8px calc(12px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; box-shadow: 0 -8px 32px rgba(0,0,0,.18); }
+@media (min-width: 1180px) { html.ui2 .ui2-sheet-bg { align-items: flex-start; justify-content: flex-end; background: transparent; } html.ui2 .ui2-sheet { margin: 60px 16px 0 0; width: 280px; border-radius: var(--wg-r); box-shadow: 0 8px 28px rgba(0,0,0,.16); border: 1px solid var(--wg-line); } }
+html.ui2 .ui2-sheet-who { padding: 12px 12px 10px; border-bottom: 1px solid var(--wg-line-2); margin-bottom: 4px; }
+html.ui2 .ui2-sheet-who b { display: block; font-size: 15px; }
+html.ui2 .ui2-sheet-who span { font-size: 13px; color: var(--wg-ink-3); }
+html.ui2 .ui2-sheet-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 12px; border: 0; background: none; border-radius: var(--wg-r-sm); font: 500 15px/1.2 var(--wg-font); color: var(--wg-ink); text-align: left; cursor: pointer; }
+html.ui2 .ui2-sheet-item:hover { background: var(--wg-surface-2); }
+html.ui2 .ui2-sheet-item:disabled { color: var(--wg-ink-3); }
+html.ui2 .ui2-sheet-item svg { color: var(--wg-ink-3); flex-shrink: 0; }
+html.ui2 .ui2-sheet-item.is-danger { color: var(--wg-nok); }
+html.ui2 .ui2-sheet-item.is-danger svg { color: var(--wg-nok); }
+html.ui2 .ui2-sheet-sep { height: 1px; background: var(--wg-line-2); margin: 4px 0; }
+html.ui2 .ui2-sheet-desk-only { display: none; }
+@media (max-width: 1179px) { html.ui2 .ui2-sheet-desk-only { display: flex; } }
+
+/* ── Barre fixe : état d'enregistrement + onglets ── */
+html.ui2 .ui2-sticky { position: sticky; top: 0; z-index: 100; background: var(--wg-surface); border-bottom: 1px solid var(--wg-line); box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+html.ui2 .ui2-status { display: flex; align-items: center; gap: 8px; min-height: 32px; padding: 4px max(14px, calc((100% - 1360px) / 2 + 14px)); font-size: 13px; border-bottom: 1px solid var(--wg-line-2); background: var(--wg-surface-2); }
+html.ui2 .ui2-status-ref { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--wg-ink-2); font-weight: 600; }
+html.ui2 .ui2-status-msg { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; font-weight: 600; }
+html.ui2 .ui2-status-msg.is-ok { color: var(--wg-ok); }
+html.ui2 .ui2-status-msg.is-busy { color: var(--wg-ink-3); font-weight: 500; }
+html.ui2 .ui2-status-msg.is-wait { color: var(--wg-wait); }
+html.ui2 .ui2-status-msg.is-err { color: var(--wg-nok); }
+html.ui2 .ui2-status-btn { min-height: 28px !important; padding: 0 10px; border-radius: var(--wg-r-sm); border: 1px solid currentColor; background: var(--wg-surface); color: inherit; font: 600 12px/1 var(--wg-font); cursor: pointer; }
+html.ui2 .ui2-status.is-err { background: var(--wg-nok-tint); }
+html.ui2 .ui2-status.is-wait { background: var(--wg-wait-tint); }
+html.ui2 .ui2-tabs { display: flex; max-width: 1360px; margin: 0 auto; }
+html.ui2 .ui2-tab { --tc: var(--wg-green); flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 56px; padding: 6px 2px 4px; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--wg-ink-3); font: 500 14px/1.15 var(--wg-font); cursor: pointer; transition: color var(--wg-dur) ease-out, border-color var(--wg-dur) ease-out; }
+html.ui2 .ui2-tab:last-child { flex: 1 1 auto; }
+html.ui2 .ui2-tab-top { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+html.ui2 .ui2-tab-top svg { flex-shrink: 0; }
+html.ui2 .ui2-tab-meta { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; min-height: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+html.ui2 .ui2-tab:hover { color: var(--wg-ink); }
+html.ui2 .ui2-tab[aria-selected="true"] { color: var(--wg-ink); font-weight: 700; border-bottom-color: var(--tc); }
+html.ui2 .ui2-tab[aria-selected="true"] .ui2-tab-top svg { color: var(--tc); }
+html.ui2 .ui2-nok { background: var(--wg-nok); color: #fff; border-radius: 999px; padding: 0 6px; font-weight: 700; font-size: 11px !important; line-height: 16px; }
+@media (max-width: 400px) { html.ui2 .ui2-tab { font-size: 13px; } html.ui2 .ui2-tab-top svg { display: none; } }
+
+/* ── Feuille courante (sélecteur replié) ── */
+html.ui2 .ui2-sheetbar { max-width: 1360px; margin: 0 auto; padding: 8px 14px; display: flex; align-items: center; gap: 8px; }
+html.ui2 .ui2-sheetbar button { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px; border: 1px solid var(--wg-line); border-radius: var(--wg-r-sm); background: var(--wg-surface); color: var(--wg-ink); font: 500 14px/1.2 var(--wg-font); cursor: pointer; max-width: 100%; }
+html.ui2 .ui2-sheetbar button span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html.ui2 .ui2-sheetbar small { color: var(--wg-ink-3); font-size: 13px; }
+
+/* ── Mise en page : sommaire à gauche sur grand écran ── */
+html.ui2 .ui2-layout { max-width: 800px; margin: 0 auto; padding: 14px; }
+@media (min-width: 1180px) {
+  html.ui2 .ui2-layout { max-width: 1360px; display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+  html.ui2 .ui2-layout > .ui2-aside { position: sticky; top: 112px; max-height: calc(100vh - 124px); overflow-y: auto; }
+  html.ui2 .ui2-layout.is-single { grid-template-columns: minmax(0, 1fr); max-width: 1100px; }
+  html.ui2 .ui2-layout.is-single > .ui2-aside { display: none; }
+  html.ui2 .ui2-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  html.ui2 .ui2-split-aside > :first-child { margin-top: 0 !important; }
+  html.ui2 .ui2-split-aside { padding-left: 20px; border-left: 1px solid var(--wg-line-2); }
+  html.ui2 .ui2-layout > .ui2-aside:empty { display: block; }
+  html.ui2 .ui2-layout.is-foot { padding-top: 0; padding-bottom: 24px; }
+}
+html.ui2 .ui2-layout.is-foot { padding-top: 0; padding-bottom: 24px; }
+html.ui2 .ui2-nav { background: var(--wg-surface); border: 1px solid var(--wg-line); border-radius: var(--wg-r); margin-bottom: 14px; overflow: hidden; }
+html.ui2 .ui2-nav-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 10px 14px; border: 0; background: none; font: 700 14px/1.2 var(--wg-font); color: var(--wg-ink); cursor: pointer; text-align: left; }
+html.ui2 .ui2-nav-h small { font-weight: 500; color: var(--wg-ink-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+html.ui2 .ui2-nav ol { list-style: none; margin: 0; padding: 0 0 6px; border-top: 1px solid var(--wg-line-2); }
+html.ui2 .ui2-nav li button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 14px; border: 0; background: none; font: 500 14px/1.25 var(--wg-font); color: var(--wg-ink); text-align: left; cursor: pointer; }
+html.ui2 .ui2-nav li button:hover { background: var(--wg-surface-2); }
+html.ui2 .ui2-nav-name { flex: 1; min-width: 0; }
+html.ui2 .ui2-nav-meta { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--wg-ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+html.ui2 .ui2-nav-dot { width: 20px; height: 20px; border-radius: 999px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border: 1.5px solid var(--wg-line); color: transparent; }
+html.ui2 .ui2-nav-dot.is-done { background: var(--wg-ok); border-color: var(--wg-ok); color: #fff; }
+html.ui2 .ui2-nav-dot.is-part { border-color: var(--wg-ok); background: linear-gradient(90deg, var(--wg-ok-tint) 50%, transparent 50%); }
+html.ui2 .ui2-nav-dot.is-nok { background: var(--wg-nok); border-color: var(--wg-nok); color: #fff; }
+html.ui2 .ui2-nav-h:disabled { cursor: default; opacity: 1; }
+html.ui2 .ui2-nav-title { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+html.ui2 .ui2-nav-chev { display: inline-flex; color: var(--wg-ink-3); transition: transform var(--wg-dur) ease; }
+html.ui2 .ui2-nav-chev.is-open { transform: rotate(180deg); }
+html.ui2 .ui2-nav-bar { display: flex; gap: 3px; padding: 0 14px 12px; }
+html.ui2 .ui2-nav-bar i { flex: 1; height: 6px; border-radius: 3px; background: var(--wg-line-2); }
+html.ui2 .ui2-nav-bar i.is-done { background: var(--wg-ok); }
+html.ui2 .ui2-nav-bar i.is-part { background: linear-gradient(90deg, var(--wg-ok) 50%, var(--wg-line-2) 50%); }
+html.ui2 .ui2-nav-bar i.is-nok { background: var(--wg-nok); }
+html.ui2 .ui2-nav li button, html.ui2 .ui2-nav-cols { display: grid; grid-template-columns: 20px minmax(0, 1fr) 44px 44px; gap: 10px; align-items: center; }
+html.ui2 .ui2-nav-cols { padding: 8px 14px 2px; font-size: 12px; font-weight: 600; color: var(--wg-ink-3); }
+html.ui2 .ui2-nav-cols span:nth-child(n+3) { text-align: right; }
+html.ui2 .ui2-nav-name { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; }
+html.ui2 .ui2-nav-num { display: inline-flex; justify-content: flex-end; align-items: center; gap: 3px; font-size: 13px; color: var(--wg-ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html.ui2 .ui2-nav-num svg { color: var(--wg-ink-3); }
+html.ui2 .ui2-nav-note { grid-column: 3 / 5; text-align: right; font-size: 12px; color: var(--wg-ink-3); }
+html.ui2 .ui2-nav li button.is-active { background: var(--wg-ok-tint); font-weight: 700; }
+
+/* ── Sections DC / AC : liseré de couleur, en-tête neutre ── */
+html.ui2 .ui2-sec { --sc: var(--wg-green); margin-bottom: 16px; border-radius: var(--wg-r); border: 1px solid var(--wg-line); background: var(--wg-surface); overflow: hidden; scroll-margin-top: 104px; }
+html.ui2 .ui2-sec.is-dc { --sc: var(--wg-dc); border-color: #cfe0ee; }
+html.ui2 .ui2-sec.is-ac { --sc: var(--wg-ac); border-color: #eed3cf; }
+html.ui2 .ui2-sec-h { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 52px; padding: 10px 14px; border: 0; background: var(--wg-surface); font: 700 15px/1.25 var(--wg-font); color: var(--wg-ink); text-align: left; cursor: pointer; }
+html.ui2 .ui2-sec-h .ui2-sec-ico { color: var(--sc); flex-shrink: 0; }
+html.ui2 .ui2-sec-h .ui2-sec-t { flex: 1; min-width: 0; }
+html.ui2 .ui2-sec-h .ui2-sec-meta { font-size: 12px; font-weight: 500; color: var(--wg-ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; }
+html.ui2 .ui2-sec-h .ui2-chev { color: var(--wg-ink-3); transition: transform var(--wg-dur) ease-out; }
+html.ui2 .ui2-sec-h[aria-expanded="true"] .ui2-chev { transform: rotate(180deg); }
+html.ui2 .ui2-sec-b { padding: 4px 14px 14px; border-top: 1px solid var(--wg-line-2); }
+html.ui2 .ui2-sub { font-weight: 700; font-size: 14px; color: var(--wg-ink); padding: 6px 0 8px; margin: 6px 0 10px; border-bottom: 1px solid var(--wg-line-2); display: flex; align-items: center; gap: 8px; }
+html.ui2 .ui2-sub svg { color: var(--wg-ac); }
+html.ui2 .ui2-sec.is-dc { --st: #eef5fb; }
+html.ui2 .ui2-sec.is-ac { --st: #fbf0ee; }
+html.ui2 .ui2-sec-h { background: var(--st, var(--wg-surface)); }
+html.ui2 .ui2-sec-h .ui2-sec-ico { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 8px; background: var(--st, var(--wg-ok-tint)); border: 1px solid color-mix(in srgb, var(--sc) 22%, transparent); }
+html.ui2 .ui2-sec.st-done { border-color: #a9d3b6; }
+html.ui2 .ui2-sec.st-done .ui2-sec-ico { background: var(--wg-ok-tint); color: var(--wg-ok); border-color: #a9d3b6; }
+html.ui2 .ui2-sec.st-nok { border-color: #e2a8a0; }
+html.ui2 .ui2-sec.st-nok .ui2-sec-ico { background: var(--wg-nok-tint); color: var(--wg-nok); border-color: #e2a8a0; }
+html.ui2 .ui2-id { padding-left: max(14px, calc((100% - 1360px) / 2 + 14px)) !important; padding-right: max(14px, calc((100% - 1360px) / 2 + 14px)) !important; }
+html.ui2ab .ui2ab-bar { background: #fff !important; color: var(--wg-ink) !important; border-bottom: 1px solid var(--wg-line) !important; box-shadow: 0 2px 8px rgba(0,0,0,.05); font-family: var(--wg-font); }
+html.ui2ab .ui2ab-mode { background: #fff4dc !important; color: #6b4400 !important; font-size: 13px !important; font-weight: 500 !important; padding: 6px max(16px, calc((100% - 1100px) / 2 + 16px)) !important; border-bottom: 1px solid #f0dca8; }
+html.ui2ab .ui2ab-note { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 6px max(16px, calc((100% - 1100px) / 2 + 16px)); font-size: 13px; color: var(--wg-ink-2); background: var(--wg-surface-2); border-bottom: 1px solid var(--wg-line-2); }
+html.ui2ab .ui2ab-note span { display: block; }
+html.ui2ab .ui2ab-note svg { vertical-align: -2px; margin-right: 6px; }
+html.ui2ab .ui2ab-note b { color: var(--wg-ink); font-weight: 600; }
+html.ui2ab .ui2ab-note svg { color: var(--wg-green); }
+html.ui2ab .ui2ab-row { padding: 10px max(16px, calc((100% - 1100px) / 2 + 16px)) !important; gap: 14px !important; border-top: 4px solid var(--wg-green); justify-content: flex-start !important; }
+html.ui2ab .ui2ab-logo { height: 40px; width: auto; display: block; padding-right: 14px; border-right: 1px solid var(--wg-line); }
+html.ui2ab .ui2ab-title { flex: 1; min-width: 180px; }
+html.ui2ab .ui2ab-title > div:first-child { font-size: 17px !important; color: var(--wg-green-ink); }
+html.ui2ab .ui2ab-title > div + div { font-size: 13px !important; opacity: 1 !important; color: var(--wg-ink-3); }
+html.ui2ab .ui2ab-btn { display: inline-flex !important; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px !important; border-radius: 8px !important; border: 1px solid var(--wg-line) !important; background: #fff !important; color: var(--wg-ink-2) !important; font: 600 13px/1 var(--wg-font) !important; }
+html.ui2ab .ui2ab-btn svg { color: var(--wg-green); }
+html.ui2ab .ui2ab-btn:hover { background: var(--wg-ok-tint) !important; border-color: var(--wg-green-line) !important; color: var(--wg-ink) !important; }
+html.ui2ab .ui2ab-btn.is-primary { background: var(--wg-green) !important; border-color: var(--wg-green) !important; color: #fff !important; }
+html.ui2ab .ui2ab-btn.is-primary svg { color: #fff; }
+html.ui2ab .ui2ab-btn.is-primary:hover { background: #155a30 !important; }
+html.ui2ab .ui2ab-btn:focus-visible { outline: 2px solid var(--wg-green); outline-offset: 2px; }
+@media (max-width: 640px) { html.ui2ab .ui2ab-logo { height: 30px; padding-right: 10px; } html.ui2ab .ui2ab-actions { width: 100%; } html.ui2ab .ui2ab-btn { flex: 1 1 calc(50% - 8px); justify-content: center; } }
+html.ui2 .ui2-phead { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; background: #fff; color: var(--wg-ink); border-top: 4px solid var(--wg-green); border-bottom: 1px solid var(--wg-line); flex-shrink: 0; }
+html.ui2 .ui2-phead-ico { display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 10px; background: var(--wg-ok-tint); color: var(--wg-green); flex-shrink: 0; }
+html.ui2 .ui2-phead-t { flex: 1; min-width: 0; }
+html.ui2 .ui2-phead-t b { display: block; font-size: 16px; line-height: 1.25; }
+html.ui2 .ui2-phead-t span { display: block; font-size: 13px; color: var(--wg-ink-3); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.ui2 .ui2-phead-x { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: 0; border-radius: var(--wg-r-sm); background: transparent; color: var(--wg-ink-2); cursor: pointer; flex-shrink: 0; }
+html.ui2 .ui2-phead-x:hover { background: var(--wg-surface-2); color: var(--wg-ink); }
+html.ui2 .ui2-phead-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--wg-green); color: #fff; font: 600 13px/1 var(--wg-font); cursor: pointer; flex-shrink: 0; }
+html.ui2 .ui2-ptab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 8px; border: 0; border-bottom: 3px solid transparent; background: #fff; color: var(--wg-ink-3); font: 500 14px/1.2 var(--wg-font); cursor: pointer; }
+html.ui2 .ui2-ptab svg { color: var(--wg-ink-3); }
+html.ui2 .ui2-ptab[aria-selected="true"] { color: var(--wg-ink); font-weight: 700; border-bottom-color: var(--wg-green); }
+html.ui2 .ui2-ptab[aria-selected="true"] svg { color: var(--wg-green); }
+html.ui2 .ui2-phead :focus-visible, html.ui2 .ui2-ptab:focus-visible { outline: 2px solid var(--wg-green); outline-offset: -2px; }
+html.ui2 .ui2-add { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 10px 14px; border: 1.5px dashed #8fc19f; border-radius: var(--wg-r); background: var(--wg-ok-tint); color: var(--wg-green); font: 700 15px/1.2 var(--wg-font); cursor: pointer; transition: background var(--wg-dur) ease, border-color var(--wg-dur) ease; }
+html.ui2 .ui2-add:hover { background: #e1f2e6; border-color: var(--wg-green); border-style: solid; }
+html.ui2 .ui2-add:focus-visible { outline: 2px solid var(--wg-green); outline-offset: 2px; }
+html.ui2 .ui2-pz-ico { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 6px; background: var(--wg-ok-tint); color: var(--wg-green); flex-shrink: 0; margin-right: 4px; }
+html.ui2 .ui2-pz-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--wg-green); color: #fff; font-size: 12px; font-weight: 700; margin-left: 2px; font-variant-numeric: tabular-nums; }
+html.ui2 .ui2-tab .ui2-tab-top svg { color: var(--tc); opacity: .75; }
+html.ui2 .ui2-nav { border-top: 3px solid var(--wg-green); }
+
+/* ── Contrôle OK / NOK / N/A ── */
+html.ui2 .ui2-check { display: flex; gap: 4px; flex-shrink: 0; }
+html.ui2 .ui2-check button { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 52px; min-height: 44px; padding: 0 8px; border-radius: var(--wg-r-sm); border: 1.5px solid var(--wg-line); background: var(--wg-surface); color: var(--wg-ink-2); font: 700 13px/1 var(--wg-font); cursor: pointer; transition: background-color var(--wg-dur) ease-out, border-color var(--wg-dur) ease-out, color var(--wg-dur) ease-out; }
+html.ui2 .ui2-check button:hover { border-color: var(--wg-ink-3); }
+html.ui2 .ui2-check button[aria-pressed="true"].is-ok { background: var(--wg-ok); border-color: var(--wg-ok); color: #fff; }
+html.ui2 .ui2-check button[aria-pressed="true"].is-nok { background: var(--wg-nok); border-color: var(--wg-nok); color: #fff; }
+html.ui2 .ui2-check button[aria-pressed="true"].is-na { background: var(--wg-na); border-color: var(--wg-na); color: #fff; }
+@media (max-width: 480px) {
+  html.ui2 .ui2-check-row { flex-wrap: wrap; }
+  html.ui2 .ui2-check-row > span { flex: 1 1 100% !important; }
+  html.ui2 .ui2-check-row > .ui2-check { width: 100%; }
+  html.ui2 .ui2-check-row > .ui2-check button { flex: 1 1 0; }
+}
+@media (max-width: 640px) { html.ui2 .ui2-sheetbar small { display: none; } }
+html.ui2 .ui2-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 8px 12px; margin-bottom: 6px; border-radius: var(--wg-r-sm); border: 1px solid var(--wg-line); background: var(--wg-surface); font: 400 15px/1.35 var(--wg-font); color: var(--wg-ink); text-align: left; cursor: pointer; }
+html.ui2 .ui2-row[aria-checked="true"] { background: var(--wg-ok-tint); border-color: #b7dcc3; font-weight: 600; }
+html.ui2 .ui2-box { width: 22px; height: 22px; border-radius: 5px; border: 2px solid var(--wg-ink-3); flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; color: #fff; }
+html.ui2 .ui2-row[aria-checked="true"] .ui2-box { background: var(--wg-ok); border-color: var(--wg-ok); }
+
+/* ── Fin de journée / fin d'étape ── */
+html.ui2 .ui2-endzone { border: 1px solid var(--wg-line); border-radius: var(--wg-r); background: var(--wg-surface); padding: 14px; margin-top: 20px; scroll-margin-top: 104px; }
+html.ui2 .ui2-endzone-t { font: 700 16px/1.25 var(--wg-font); margin: 0 0 4px; }
+html.ui2 .ui2-endzone-d { font-size: 14px; color: var(--wg-ink-3); margin: 0 0 12px; }
+html.ui2 .ui2-lock { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--wg-line-2); }
+html.ui2 .ui2-lock button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--wg-r-sm); border: 1.5px solid var(--wg-ink-2); background: var(--wg-surface); color: var(--wg-ink); font: 700 15px/1.2 var(--wg-font); cursor: pointer; }
+html.ui2 .ui2-lock button:hover { background: var(--wg-surface-2); }
+html.ui2 .ui2-lock p { font-size: 13px; color: var(--wg-ink-3); margin: 8px 0 0; line-height: 1.45; }
+@media (min-width: 641px) { html.ui2 .ui2-lock button { width: auto; } }
+
+/* ── Bloc Notifier : empilé sur mobile ── */
+@media (max-width: 640px) {
+  html.ui2 .ui2-notify-row { flex-direction: column !important; align-items: stretch !important; }
+  html.ui2 .ui2-notify-row > * { justify-content: center; flex: 1 1 auto !important; width: 100% !important; max-width: none !important; min-height: 48px; }
+}
+
+/* ── Admin : boutons et en-têtes neutres ── */
+html.ui2 .ui2-admin-sec { background: var(--wg-surface) !important; border-color: var(--wg-line) !important; }
+html.ui2 .ui2-admin-sec-h { background: var(--wg-surface) !important; border-bottom-color: var(--wg-line-2) !important; }
+html.ui2 .ui2-admin-sec-h, html.ui2 .ui2-admin-sec-h * { color: var(--wg-ink) !important; }
+html.ui2 .ui2-admin-add { background: var(--wg-surface) !important; color: var(--wg-green) !important; border: 1.5px solid var(--wg-green) !important; }
+html.ui2 .ui2-admin-add:hover { background: var(--wg-green-tint) !important; }
+html.ui2 .ui2-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--wg-line); border-radius: var(--wg-r-sm); overflow: hidden; }
+html.ui2 .ui2-seg button { min-height: 44px; border: 0; border-left: 1px solid var(--wg-line); background: var(--wg-surface); font: 600 14px/1.2 var(--wg-font); color: var(--wg-ink-2); cursor: pointer; padding: 0 6px; }
+html.ui2 .ui2-seg button:first-child { border-left: 0; }
+html.ui2 .ui2-seg button[aria-pressed="true"].is-ok { background: var(--wg-ok); color: #fff; }
+html.ui2 .ui2-seg button[aria-pressed="true"].is-nok { background: var(--wg-nok); color: #fff; }
+html.ui2 .ui2-seg button[aria-pressed="true"].is-wait { background: var(--wg-wait); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) { html.ui2 #root *, html.ui2 #root *::before, html.ui2 #root *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; } }
+@media print { html.ui2 .ui2-sticky, html.ui2 .ui2-hdr, html.ui2 .ui2-sheetbar, html.ui2 .ui2-aside, html.ui2 .ui2-lock { display: none !important; } html.ui2 .ui2-layout { display: block !important; max-width: none !important; padding: 0 !important; } html.ui2 .ui2-sec { break-inside: auto; } }
 </style>
 </head>
 <body>
@@ -321,6 +610,7 @@ const { useState, useRef, useEffect, useCallback } = React;
 const GREEN = "#1B6B3A", GREEN_LIGHT = "#f0f7f2", GREEN_MID = "#d4ead9", BORDER = "#d8d8d0", BG = "#f4f4f0", WHITE = "#fff", MUTED = "#666";
 const DC_COLOR = "#3498db", DC_LIGHT = "#e8f4fd", DC_BORDER = "#aed6f1";
 const AC_COLOR = "#e74c3c", AC_LIGHT = "#fdecea", AC_BORDER = "#f1948a";
+const AC_COLOR_BASE = AC_COLOR, AC_LIGHT_BASE = AC_LIGHT, AC_BORDER_BASE = AC_BORDER;
 const OK_COLOR = "#27ae60", NOK_COLOR = "#e74c3c", NA_COLOR = "#999";
 
 // ── Project Managers ──────────────────────────────────
@@ -334,6 +624,180 @@ const SUBH = { fontSize: 11, fontWeight: 600, color: MUTED, textTransform: "uppe
 const LBL = { fontSize: 12, color: MUTED, fontWeight: 500, marginBottom: 4, display: "block" };
 const G2 = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 12 };
 const G3 = { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 };
+
+// ── Interface v2 (bêta) ─────────────────────────────────────────────────────
+// Activée par ?ui=2 (mémorisé sur l'appareil), désactivée par ?ui=1. Quand UI2 est
+// false, tous les composants rendent exactement l'interface classique.
+const UI2 = !!window.WGE_UI2;
+const UI2AB = !!window.WGE_UI2_AB;
+function ui2SetEnabled(on) {
+  try { if (on) localStorage.setItem("wge_ui", "2"); else localStorage.removeItem("wge_ui"); } catch(e) {}
+  var u = new URL(window.location.href);
+  u.searchParams.set("ui", on ? "2" : "1");
+  window.location.href = u.toString();
+}
+var UI2_ICON_PATHS = {
+  image: "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM8.5 10a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM21 15l-5-5L5 21",
+  video: "M3 6h12a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM16 10l6-3v10l-6-3",
+  link: "M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.7 1.7M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.7-1.7",
+  mail: "M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3 7l9 6 9-6",
+  eye: "M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z",
+  camera: "M3 8a2 2 0 0 1 2-2h2.5l1.5-2h6l1.5 2H19a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z",
+  history: "M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2",
+  search: "M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM21 21l-4.3-4.3",
+  file: "M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9zM14 3v6h6M8 13h8M8 17h5",
+  calendar: "M8 2v4M16 2v4M4 6h16a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM3 10h18",
+  printer: "M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z",
+  clipboard: "M9 2h6v4H9zM16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M9 12l2 2 4-4",
+  folder: "M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+  logout: "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9",
+  more: "M12 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM19 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2zM5 13a1 1 0 1 0 0-2 1 1 0 0 0 0 2z",
+  check: "M20 6 9 17l-5-5",
+  x: "M18 6 6 18M6 6l12 12",
+  chevron: "m6 9 6 6 6-6",
+  sun: "M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4",
+  plug: "M12 22v-5M9 8V2M15 8V2M18 8v5a6 6 0 0 1-12 0V8z",
+  wrench: "M14.7 6.3a4 4 0 0 0 5.4 5.4L21 13l-8 8-3-3 8-8M14.7 6.3 10 2 6 6l4.3 4.7M3 21l6-6",
+  gauge: "M12 14l4-4M3.3 19a10 10 0 1 1 17.4 0",
+  lock: "M5 11h14a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1zM8 11V7a4 4 0 0 1 8 0v4",
+  cloud: "M17.5 19a4.5 4.5 0 1 0-1.4-8.8A7 7 0 1 0 6 18.3M9 15l2 2 4-4",
+  alert: "M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z",
+  save: "M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8",
+  refresh: "M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5",
+  layout: "M4 4h16v16H4zM4 9h16M9 9v11",
+  list: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+  user: "M20 21a8 8 0 1 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10z",
+  layers: "M12 2 2 7l10 5 10-5zM2 17l10 5 10-5M2 12l10 5 10-5",
+  flag: "M4 22V4M4 4h13l-2 4 2 4H4",
+  bolt: "M13 2 3 14h9l-1 8 10-12h-9z",
+  plus: "M12 5v14M5 12h14"
+};
+function Ui2Icon({ name, size, stroke }) {
+  var d = UI2_ICON_PATHS[name] || "";
+  return (
+    <svg width={size || 20} height={size || 20} viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      strokeWidth={stroke || 1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d={d} />
+    </svg>
+  );
+}
+// Retire l'emoji de tête d'un libellé (« 📷 Photos structures » → « Photos structures »)
+// Deux colonnes (contrôles | photos) sur desktop large, en UI2 uniquement.
+// Hors UI2 : simple fragment, le DOM reste identique à l'original.
+function Ui2Split({ main, aside }) {
+  if (!UI2) return <React.Fragment>{main}{aside}</React.Fragment>;
+  return <div className="ui2-split"><div className="ui2-split-main">{main}</div><div className="ui2-split-aside">{aside}</div></div>;
+}
+// En-tête commun des panneaux latéraux (UI2 uniquement).
+function Ui2PanelHead({ icon, title, sub, onClose, children }) {
+  return (
+    <div className="ui2-phead">
+      <span className="ui2-phead-ico" aria-hidden="true"><Ui2Icon name={icon || "file"} size={20} /></span>
+      <div className="ui2-phead-t"><b>{title}</b>{sub ? <span>{sub}</span> : null}</div>
+      {children}
+      <button type="button" className="ui2-phead-x" onClick={onClose} aria-label="Fermer le panneau"><Ui2Icon name="x" size={20} /></button>
+    </div>
+  );
+}
+function ui2StripEmoji(s) {
+  return String(s == null ? "" : s).replace(/^(?:[←-⯿☀-➿️‍]|[\uD83C-\uDBFF][\uDC00-\uDFFF])+\s*/, "");
+}
+function ui2ScrollTo(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  try { window.dispatchEvent(new CustomEvent("wg-ui2-open", { detail: id })); } catch(e) {}
+  setTimeout(function(){ el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 30);
+}
+function ui2CountPhotos(map, keys) {
+  var n = 0;
+  (keys || []).forEach(function(k){ var a = (map || {})[k]; if (Array.isArray(a)) n += a.length; });
+  return n;
+}
+function ui2Plural(n, one, many) { return n + " " + (n > 1 ? many : one); }
+
+// Sommaire d'un onglet : une ligne par section avec son état. Un appui ouvre et
+// fait défiler jusqu'à la section. Sur grand écran, il reste fixé à gauche.
+function Ui2SectionNav({ title, items }) {
+  var [open, setOpen] = useState(function(){ try { return localStorage.getItem("wge_ui2_nav") !== "0"; } catch(e) { return true; } });
+  var [wide, setWide] = useState(function(){ return !!(window.matchMedia && window.matchMedia("(min-width: 1180px)").matches); });
+  var [active, setActive] = useState(null);
+  var shown = open || wide;
+  var secs = items.filter(function(it){ return !it.note; });
+  var doneSecs = secs.filter(function(it){ return it.state === "done"; }).length;
+  var nokTotal = items.reduce(function(a, it){ return a + (it.nok || 0); }, 0);
+  var idsKey = items.map(function(it){ return it.id; }).join("|");
+  useEffect(function(){
+    if (!window.matchMedia) return;
+    var mq = window.matchMedia("(min-width: 1180px)");
+    var on = function(){ setWide(mq.matches); };
+    if (mq.addEventListener) mq.addEventListener("change", on); else if (mq.addListener) mq.addListener(on);
+    return function(){ if (mq.removeEventListener) mq.removeEventListener("change", on); else if (mq.removeListener) mq.removeListener(on); };
+  }, []);
+  // Section en cours : la dernière dont le haut est passé sous la barre collante.
+  useEffect(function(){
+    var ids = idsKey.split("|"), raf = 0;
+    function spy() {
+      raf = 0;
+      var cur = null;
+      for (var i = 0; i < ids.length; i++) {
+        var el = document.getElementById(ids[i]);
+        if (el && el.getBoundingClientRect().top <= 150) cur = ids[i];
+      }
+      if ((window.innerHeight + window.scrollY) >= document.documentElement.scrollHeight - 4) cur = ids[ids.length - 1];
+      setActive(cur);
+    }
+    function onScroll() { if (!raf) raf = requestAnimationFrame(spy); }
+    spy();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return function(){ window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
+  }, [idsKey]);
+  function toggle() { if (wide) return; setOpen(function(o){ try { localStorage.setItem("wge_ui2_nav", o ? "0" : "1"); } catch(e) {} return !o; }); }
+  return (
+    <nav className="ui2-nav" aria-label={"Sommaire " + title}>
+      <button type="button" className="ui2-nav-h" onClick={toggle} aria-expanded={shown} disabled={wide}>
+        <span className="ui2-nav-title">
+          <span>Avancement {title}</span>
+          <small>{doneSecs} sur {secs.length} sections terminées</small>
+        </span>
+        {nokTotal > 0 && <span className="ui2-nok">{nokTotal} NOK</span>}
+        {!wide && <span className={"ui2-nav-chev" + (shown ? " is-open" : "")}><Ui2Icon name="chevron" size={16} /></span>}
+      </button>
+      <div className="ui2-nav-bar" aria-hidden="true">
+        {secs.map(function(it){ return <i key={it.id} className={"is-" + it.state} />; })}
+      </div>
+      {shown && (
+        <ol>
+          <li className="ui2-nav-cols" aria-hidden="true"><span /><span>Section</span><span>Points</span><span>Photos</span></li>
+          {items.map(function(it){
+            var cls = "ui2-nav-dot" + (it.state === "done" ? " is-done" : it.state === "part" ? " is-part" : it.state === "nok" ? " is-nok" : "");
+            var isAct = active === it.id;
+            return (
+              <li key={it.id}>
+                <button type="button" className={isAct ? "is-active" : undefined} aria-current={isAct ? "location" : undefined}
+                  onClick={function(){ ui2ScrollTo(it.id); }}>
+                  <span className={cls}>{it.state === "done" && <Ui2Icon name="check" size={13} stroke={3} />}{it.state === "nok" && <span style={{ fontSize:11, fontWeight:800 }}>!</span>}</span>
+                  <span className="ui2-nav-name">{it.label}{it.nok > 0 && <span className="ui2-nok">{it.nok} NOK</span>}</span>
+                  {it.note ? <span className="ui2-nav-note">{it.note}</span> : <React.Fragment>
+                    <span className="ui2-nav-num">{it.checks || "–"}</span>
+                    <span className="ui2-nav-num">{typeof it.photos === "number" ? <React.Fragment><Ui2Icon name="camera" size={13} />{it.photos}</React.Fragment> : "–"}</span>
+                  </React.Fragment>}
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </nav>
+  );
+}
+function ui2SecState(done, total, nok, photos) {
+  if (nok > 0) return "nok";
+  if (total > 0 && done >= total) return "done";
+  if (total === 0 && photos > 0) return "done";
+  if (done > 0 || photos > 0) return "part";
+  return "todo";
+}
 
 const PM_LIST = ["Alexander Vos","Benjamin Hers","Cédric Lescrenier","Dominic Rousselle","Enguerrand de Formanoir","Hugues Léglise","Jonathan Fievez","Nassim Fekreche","Nelson Hohlweg","Nicolas Lafon","Romain Janssens","Sebastien Landois","Serge Delchambre","Teresa Rousselle","Thibaut Cougnet","Valentin Dabauvalle","Viktor A","Wajdi Habib","Wissam Elhage","Yohan Poullain"];
 
@@ -1086,6 +1550,90 @@ function calcACCompletion(data) {
   return { total: total, done: done, nokCount: nokCount, pct: total > 0 ? Math.round(done/total*100) : 0 };
 }
 
+
+// ── Interface v2 : états par section (lecture seule, aucun effet sur les données) ──
+var UI2_DC_ICONS = { structures: "layers", cablage_dc: "plug", placement_pv: "sun", strings: "list", clotureDC: "lock" };
+function ui2DcSectionStats(data, s) {
+  var sData = ((data.dc || {}).items || {})[s.key] || {};
+  var total = 0, done = 0, nok = 0;
+  (s.items || []).forEach(function(it){ total++; var v = sData[it.key]; if (v === "OK" || v === "NA") done++; if (v === "NOK") nok++; });
+  var photosMap = (data.dc || {}).photos || {};
+  var keys = (s.photoCats || []).map(function(c){ return c.key; });
+  if (s.hasStringPhotos) Object.keys(photosMap).forEach(function(k){ if (k.indexOf("string_") === 0) keys.push(k); });
+  var photos = ui2CountPhotos(photosMap, keys);
+  var parts = [];
+  if (total > 0) parts.push(done + "/" + total);
+  parts.push(ui2Plural(photos, "photo", "photos"));
+  return { done: done, total: total, nok: nok, photos: photos, meta: (nok > 0 ? nok + " NOK · " : "") + parts.join(" · "), state: ui2SecState(done, total, nok, photos) };
+}
+function ui2DcNavItems(data) {
+  var items = DC_SECTIONS.map(function(s){
+    var st = ui2DcSectionStats(data, s);
+    return { id: "ui2-dc-" + s.key, label: ui2StripEmoji(s.label).replace(/^\d+\s*·\s*/, ""), state: st.state, nok: st.nok,
+      checks: st.total > 0 ? st.done + "/" + st.total : null, photos: st.photos };
+  });
+  var j = ((data.dc || {}).journeesCloturees || []).length;
+  items.push({ id: "ui2-dc-fin", label: "Fin de journée et d'étape", state: data.meta.dcLocked ? "done" : (j > 0 ? "part" : "todo"), nok: 0,
+    note: data.meta.dcLocked ? "Verrouillé" : ui2Plural(j, "journée clôturée", "journées clôturées") });
+  return items;
+}
+function ui2AcChecks(o, list) {
+  var r = { done: 0, total: 0, nok: 0 };
+  list.forEach(function(it){ r.total++; var v = (o || {})[it.key]; if (v === "OK" || v === "NA") r.done++; if (v === "NOK") r.nok++; });
+  return r;
+}
+function ui2AcStats(data, k) {
+  var ac = data.ac || {}, ph = ac.photos || {}, items = ac.items || {};
+  var r = { done: 0, total: 0, nok: 0, photos: 0 };
+  function add(c){ r.done += c.done; r.total += c.total; r.nok += c.nok; }
+  if (k === "pre") r.photos = ui2CountPhotos(ph, ["ac_pre_general"]);
+  if (k === "install") {
+    // Les points ONDULEUR/BATTERIE/BORNE_ITEMS ne sont pas affichés dans l'onglet : on ne compte que les photos
+    r.photos = ui2CountPhotos(ph, Object.keys(ph).filter(function(x){ return x.indexOf("ac_app_") === 0 || x.indexOf("ac_tab_") === 0; }));
+  }
+  if (k === "terre") {
+    var t = (items.mesureTerre || {}).mesureTerreOK;
+    r.total = 1; r.done = (t === "OK" || t === "NA") ? 1 : 0; r.nok = t === "NOK" ? 1 : 0;
+    r.photos = ui2CountPhotos(ph, ["mesure_terre_ph"]);
+  }
+  if (k === "apres") r.photos = ui2CountPhotos(ph, ["ac_post_tubages", "ac_post_tgbt"]);
+  if (k === "config") {
+    var cf = ac.acConfig || {};
+    ["configSysteme","creationCentrale","connexionInternet","inviterClient","expliquerClient"].forEach(function(x){ r.total++; if (cf[x]) r.done++; });
+    r.photos = ui2CountPhotos(ph, ["ac_config_ph"]);
+  }
+  if (k === "schema") {
+    var sc = ac.acSchemas || {};
+    ["schemaUnifiliaire","schemaPosition"].forEach(function(x){ r.total++; if (sc[x]) r.done++; });
+    r.photos = ui2CountPhotos(ph, ["ac_schema_ph"]);
+  }
+  if (k === "cloture") {
+    var def = AC_SECTIONS.find(function(s){ return s.key === "clotureAC"; });
+    if (def) add(ui2AcChecks(items.clotureAC || {}, def.items || []));
+  }
+  return r;
+}
+function ui2AcMeta(data, k) {
+  var r = ui2AcStats(data, k), parts = [];
+  if (r.nok > 0) parts.push(r.nok + " NOK");
+  if (r.total > 0) parts.push(r.done + "/" + r.total);
+  if (k !== "cloture") parts.push(ui2Plural(r.photos, "photo", "photos"));
+  return parts.join(" · ");
+}
+function ui2AcState(data, k) { var r = ui2AcStats(data, k); return ui2SecState(r.done, r.total, r.nok, r.photos); }
+function ui2AcNavItems(data) {
+  var defs = [["pre","Pré-chantier"],["install","Installation électrique"],["terre","Mise à la terre"],["apres","Après-chantier"],["config","Configuration"],["schema","Schéma unifilaire"],["cloture","Clôture de chantier"]];
+  var items = defs.map(function(d){
+    var r = ui2AcStats(data, d[0]);
+    return { id: "ui2-ac-" + d[0], label: d[1], nok: r.nok, state: ui2SecState(r.done, r.total, r.nok, r.photos),
+      checks: r.total > 0 ? r.done + "/" + r.total : null, photos: d[0] === "cloture" ? undefined : r.photos };
+  });
+  var j = ((data.ac || {}).journeesCloturees || []).length;
+  items.push({ id: "ui2-ac-fin", label: "Fin de journée et d'étape", state: data.meta.acLocked ? "done" : (j > 0 ? "part" : "todo"), nok: 0,
+    note: data.meta.acLocked ? "Verrouillé" : ui2Plural(j, "journée clôturée", "journées clôturées") });
+  return items;
+}
+
 // ── Collect NOK items ─────────────────────────────────
 function collectNOK(data) {
   var items = [];
@@ -1626,17 +2174,20 @@ function PhotoZone({ catKey, label, items, onAdd, onDelete, onUpdate, onReorder,
     return function() { window.removeEventListener("keydown", onKey); };
   }, [previewIdx, items.length]);
 
-  var borderStyle = crossOver ? "2px dashed #2980b9" : drag ? "1.5px dashed "+GREEN : "1.5px dashed "+BORDER;
-  var bgStyle = crossOver ? "#e8f4fd" : drag ? GREEN_LIGHT : BG;
+  var borderStyle = crossOver ? "2px dashed #2980b9" : drag ? "1.5px dashed "+GREEN : "1.5px dashed "+(UI2 ? (items.length ? "#cfe3d5" : "#a9cdb5") : BORDER);
+  var bgStyle = crossOver ? "#e8f4fd" : drag ? GREEN_LIGHT : (UI2 ? "#f5faf6" : BG);
 
   return (
     <div style={{ marginBottom: 8, minWidth: 0, maxWidth: "100%" }}>
       {/* Label */}
       <div style={{ ...LBL, cursor:"pointer", userSelect:"none", marginBottom:6, display:"flex", alignItems:"center", gap:4 }}
         onClick={function(){ zoneRef.current && zoneRef.current.focus(); }} title={isMobile?undefined:"Cliquer puis Ctrl+V pour coller"}>
-        <span>{label}</span>
-        {hiRes && <span style={{ fontSize:9, color:"#c0392b", fontWeight:700, background:"#fdecea", padding:"1px 5px", borderRadius:3 }}>HD</span>}
-        {items.length>0 && <span style={{ color:GREEN, fontWeight:700, marginLeft:2 }}>({items.length})</span>}
+        {UI2 ? <React.Fragment><span className="ui2-pz-ico" aria-hidden="true"><Ui2Icon name={/vid[ée]o/i.test(label) ? "video" : "camera"} size={15} /></span><span style={{ fontWeight:600, color:"var(--wg-ink)", fontSize:14 }}>{ui2StripEmoji(label)}</span></React.Fragment> : <span>{label}</span>}
+        {hiRes && (UI2
+          ? <span title="Photo conservée en haute définition" style={{ fontSize:11, color:"var(--wg-ink-2)", fontWeight:700, background:"var(--wg-na-tint)", padding:"1px 6px", borderRadius:4 }}>HD</span>
+          : <span style={{ fontSize:9, color:"#c0392b", fontWeight:700, background:"#fdecea", padding:"1px 5px", borderRadius:3 }}>HD</span>)}
+        {items.length>0 && (UI2 ? <span className="ui2-pz-count">{items.length}</span> : <span style={{ color:GREEN, fontWeight:700, marginLeft:2 }}>({items.length})</span>)}
+        {UI2 && !isMobile && items.length>0 && <span style={{ fontSize:12, color:"var(--wg-ink-3)", fontWeight:400, marginLeft:6 }}>Ctrl+V pour coller</span>}
         {!isMobile && items.length>3 && (
           <button type="button" title="Voir toutes les photos de cette section"
             onClick={function(e){ e.stopPropagation(); setGalleryOpen(true); }}
@@ -1644,7 +2195,7 @@ function PhotoZone({ catKey, label, items, onAdd, onDelete, onUpdate, onReorder,
               background:WHITE, color:GREEN, fontSize:11, lineHeight:1, cursor:"pointer", padding:0,
               display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0 }}>⊞</button>
         )}
-        {!isMobile && <span style={{ fontSize:10, color:MUTED, fontWeight:400, marginLeft:4 }}>↵ coller</span>}
+        {!isMobile && !UI2 && <span style={{ fontSize:10, color:MUTED, fontWeight:400, marginLeft:4 }}>↵ coller</span>}
         {crossOver && <span style={{ fontSize:10, color:"#2980b9", fontWeight:700, marginLeft:4 }}>↓ Déposer ici</span>}
       </div>
 
@@ -1662,9 +2213,9 @@ function PhotoZone({ catKey, label, items, onAdd, onDelete, onUpdate, onReorder,
         {isMobile ? (
           <div style={{ display:"flex", flexWrap:"wrap", gap:6, marginBottom:items.length>0?8:0 }}>
             <button onClick={function(){ refCamera.current && refCamera.current.click(); }}
-              style={{ flex:"1 1 84px", whiteSpace:"nowrap", background:GREEN, color:WHITE, border:"none", borderRadius:8, padding:"10px 6px", fontSize:13, fontWeight:600, display:"flex", alignItems:"center", justifyContent:"center", gap:5, minWidth:0 }}>📷 Photo</button>
+              style={{ flex:"1 1 84px", whiteSpace:"nowrap", background:GREEN, color:WHITE, border:"none", borderRadius:8, padding:"10px 6px", fontSize:13, fontWeight:600, display:"flex", alignItems:"center", justifyContent:"center", gap:5, minWidth:0 }}>{UI2 ? <React.Fragment><Ui2Icon name="camera" size={17} />Photo</React.Fragment> : "📷 Photo"}</button>
             <button onClick={function(){ refFile.current && refFile.current.click(); }}
-              style={{ flex:"1 1 84px", whiteSpace:"nowrap", background:WHITE, color:GREEN, border:"1.5px solid "+GREEN, borderRadius:8, padding:"10px 6px", fontSize:13, fontWeight:600, display:"flex", alignItems:"center", justifyContent:"center", gap:5, minWidth:0 }}>🖼 Galerie</button>
+              style={{ flex:"1 1 84px", whiteSpace:"nowrap", background:WHITE, color:GREEN, border:"1.5px solid "+GREEN, borderRadius:8, padding:"10px 6px", fontSize:13, fontWeight:600, display:"flex", alignItems:"center", justifyContent:"center", gap:5, minWidth:0 }}>{UI2 ? <React.Fragment><Ui2Icon name="image" size={17} />Galerie</React.Fragment> : "🖼 Galerie"}</button>
             {allowVideo && (
               <button type="button" title="Filmer une vidéo" onClick={function(){ refVid.current && refVid.current.click(); }}
                 style={{ flex:"0 0 44px", width:44, background:WHITE, color:"#c0392b", border:"1.5px solid #c0392b", borderRadius:8, fontSize:17, display:"flex", alignItems:"center", justifyContent:"center" }}>🎥</button>
@@ -1676,13 +2227,25 @@ function PhotoZone({ catKey, label, items, onAdd, onDelete, onUpdate, onReorder,
           </div>
         ) : (
           items.length===0 && (
-            <div style={{ height:44, display:"flex", alignItems:"center", justifyContent:"center", gap:10 }}>
+            <div style={UI2 ? { minHeight:56, padding:"8px 0", display:"flex", alignItems:"center", justifyContent:"center", gap:12, flexWrap:"wrap" } : { height:44, display:"flex", alignItems:"center", justifyContent:"center", gap:10 }}>
+              {UI2 ? (
+                <React.Fragment>
+                  <button type="button" onClick={function(e){ e.stopPropagation(); refFile.current && refFile.current.click(); }}
+                    style={{ display:"inline-flex", alignItems:"center", gap:6, minHeight:36, padding:"0 14px", borderRadius:6, border:"1.5px solid var(--wg-green)", background:"var(--wg-surface)", color:"var(--wg-green)", fontSize:14, fontWeight:600, cursor:"pointer" }}>
+                    <Ui2Icon name="plus" size={16} stroke={2.4} />Ajouter des photos{allowVideo ? " ou vidéos" : ""}
+                  </button>
+                  <span style={{ fontSize:13, color:"var(--wg-ink-3)" }}>ou glissez-les ici, ou collez avec Ctrl+V</span>
+                </React.Fragment>
+              ) : (
+              <React.Fragment>
               <span onClick={function(){ refFile.current && refFile.current.click(); }} style={{ fontSize:12, color:GREEN, cursor:"pointer", textDecoration:"underline" }}>Parcourir</span>
               <span style={{ fontSize:12, color:"#ccc" }}>|</span>
               <span style={{ fontSize:12, color:"#aaa" }}>Drop ici</span>
               <span style={{ fontSize:12, color:"#ccc" }}>|</span>
               <span style={{ fontSize:12, color:"#aaa" }}>Ctrl+V</span>
               {allowVideo && <span style={{ fontSize:12, color:"#aaa" }}>| 🎥 vidéos OK</span>}
+              </React.Fragment>
+              )}
             </div>
           )
         )}
@@ -1694,7 +2257,7 @@ function PhotoZone({ catKey, label, items, onAdd, onDelete, onUpdate, onReorder,
             {!isMobile && (
               <div onClick={function(){ refFile.current && refFile.current.click(); }} title="Ajouter des photos"
                 style={{ width:44, height:108, flexShrink:0, scrollSnapAlign:"start", display:"flex", alignItems:"center", justifyContent:"center",
-                  border:"1.5px dashed "+BORDER, borderRadius:8, cursor:"pointer", fontSize:20, color:MUTED, background:"#fafaf8" }}>+</div>
+                  border:"1.5px dashed "+(UI2 ? "#8fc19f" : BORDER), borderRadius:8, cursor:"pointer", fontSize:20, color:UI2 ? "var(--wg-green)" : MUTED, background:UI2 ? "var(--wg-ok-tint)" : "#fafaf8" }}>{UI2 ? <Ui2Icon name="plus" size={20} stroke={2.4} /> : "+"}</div>
             )}
             {items.map(function(item,i) { return (
               <div key={i} data-photo-idx={i} draggable={true}
@@ -2313,10 +2876,24 @@ function InstallationBlock(props) {
 function CheckItem({ label, value, remark, onChange, onRemarkChange }) {
   var bg = value === "OK" ? "#f0fff4" : value === "NOK" ? "#fff5f5" : value === "NA" ? "#f8f8f8" : "#fff";
   var bd = value === "OK" ? "#a8e6c0" : value === "NOK" ? "#f1a0a0" : value === "NA" ? "#e0e0e0" : BORDER;
+  if (UI2) { bg = value === "NOK" ? "#fdf0ee" : "#fff"; bd = value === "OK" ? "#b7dcc3" : value === "NOK" ? "#e9b4ad" : "#deded6"; }
   return (
     <div className="check-item" style={{ background: bg, borderRadius: 8, padding: "10px 12px", border: "1px solid "+bd, marginBottom: 6, transition: "background 0.15s" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 8 }}>
-        <span style={{ flex: 1, fontSize: 14, lineHeight: 1.45 }}>{label}</span>
+      <div className={UI2 ? "ui2-check-row" : undefined} style={{ display: "flex", justifyContent: "space-between", alignItems: UI2 ? "center" : "flex-start", gap: 8 }}>
+        <span style={{ flex: 1, fontSize: UI2 ? 15 : 14, lineHeight: 1.45 }}>{label}</span>
+        {UI2 ? (
+          <div className="ui2-check" role="group" aria-label={label}>
+            {[["OK","OK","ok","check"],["NOK","NOK","nok","x"],["NA","N/A","na",null]].map(function(item) {
+              var v = item[0], sel = value === v;
+              return (
+                <button key={v} type="button" className={"is-" + item[2]} aria-pressed={sel}
+                  onClick={function(){ onChange(sel ? null : v); }}>
+                  {item[3] && <Ui2Icon name={item[3]} size={15} stroke={2.6} />}{item[1]}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
         <div style={{ display: "flex", gap: 4, flexShrink: 0 }}>
           {[["OK","✅",OK_COLOR],["NOK","❌",NOK_COLOR],["NA","N/A",NA_COLOR]].map(function(item) {
             var v = item[0], icon = item[1], col = item[2];
@@ -2331,9 +2908,10 @@ function CheckItem({ label, value, remark, onChange, onRemarkChange }) {
             );
           })}
         </div>
+        )}
       </div>
       {value === "NOK" && (
-        <textarea placeholder="⚠️ Remarque obligatoire..." value={remark || ""} onChange={function(e){ onRemarkChange(e.target.value); }}
+        <textarea placeholder={UI2 ? "Remarque obligatoire : décrivez la non-conformité" : "⚠️ Remarque obligatoire..."} value={remark || ""} onChange={function(e){ onRemarkChange(e.target.value); }}
           style={{ marginTop: 8, width: "100%", fontSize: 13, borderRadius: 6, border: "1.5px solid #e74c3c", padding: "6px 10px", resize: "vertical", minHeight: 56, fontFamily: "inherit", background: "#fff8f8", boxSizing: "border-box" }} />
       )}
     </div>
@@ -2341,8 +2919,28 @@ function CheckItem({ label, value, remark, onChange, onRemarkChange }) {
 }
 
 // ── SectionBlock ──────────────────────────────────────
-function SectionBlock({ icon, label, description, color, children, defaultOpen }) {
+function SectionBlock({ icon, label, description, color, children, defaultOpen, secId, meta, tone, uiIcon, state }) {
   var [open, setOpen] = useState(defaultOpen !== false);
+  useEffect(function(){
+    if (!UI2 || !secId) return;
+    function onOpen(e){ if (e && e.detail === secId) setOpen(true); }
+    window.addEventListener("wg-ui2-open", onOpen);
+    return function(){ window.removeEventListener("wg-ui2-open", onOpen); };
+  }, [secId]);
+  if (UI2) {
+    return (
+      <section id={secId} className={"ui2-sec" + (tone ? " is-" + tone : "") + (state ? " st-" + state : "")}>
+        <button type="button" className="ui2-sec-h ui2-keep" aria-expanded={open} onClick={function(){ setOpen(function(o){ return !o; }); }}>
+          <span className="ui2-sec-ico"><Ui2Icon name={uiIcon || "layers"} /></span>
+          <span className="ui2-sec-t">{ui2StripEmoji(label)}</span>
+          {meta && <span className="ui2-sec-meta">{meta}</span>}
+          {description && <span className="ui2-sec-meta">{description}</span>}
+          <span className="ui2-chev"><Ui2Icon name="chevron" size={18} /></span>
+        </button>
+        {open && <div className="ui2-sec-b">{children}</div>}
+      </section>
+    );
+  }
   return (
     <div style={{ marginBottom: 16, borderRadius: 10, border: "1px solid "+(color||GREEN)+"33", overflow: "hidden" }}>
       <div onClick={function(){ setOpen(function(o){ return !o; }); }}
@@ -2361,6 +2959,20 @@ function SectionBlock({ icon, label, description, color, children, defaultOpen }
 function CompletionBar({ done, total, nokCount, color }) {
   var pct = total > 0 ? Math.round(done/total*100) : 0;
   var barColor = pct >= 80 ? "#27ae60" : pct >= 50 ? "#f39c12" : "#e74c3c";
+  if (UI2) {
+    return (
+      <div style={{ padding: "12px 14px", background: "var(--wg-surface)", borderRadius: 10, border: "1px solid var(--wg-line)", marginBottom: 14 }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, marginBottom: 8 }}>
+          <span className="tnum" style={{ fontSize: 15, fontWeight: 600 }}>{done} sur {total} points vérifiés <span style={{ color: "var(--wg-ink-3)", fontWeight: 500 }}>({pct} %)</span></span>
+          {nokCount > 0 && <span className="ui2-nok" style={{ fontSize: 13, padding: "2px 10px", lineHeight: "18px" }}>{nokCount} NOK</span>}
+        </div>
+        <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Points vérifiés"
+          style={{ height: 8, background: "var(--wg-line-2)", borderRadius: 4, overflow: "hidden" }}>
+          <div style={{ height: "100%", width: "100%", background: "var(--wg-ok)", borderRadius: 4, transformOrigin: "left", transform: "scaleX(" + (pct/100) + ")", transition: "transform 0.3s ease-out" }} />
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ padding: "12px 14px", background: WHITE, borderRadius: 10, border: "1px solid "+BORDER, marginBottom: 14 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 7 }}>
@@ -2812,13 +3424,17 @@ function DCTab({ data, setData, locked, isWGE, onUnlock }) {
     <div>
       {locked && <LockBanner tab="dc" onUnlock={onUnlock} isWGE={isWGE} />}
       <div className={locked ? "locked-section" : ""}>
-      <CompletionBar done={comp.done} total={comp.total} nokCount={comp.nokCount} color={DC_COLOR} />
+      {!UI2 && <CompletionBar done={comp.done} total={comp.total} nokCount={comp.nokCount} color={DC_COLOR} />}
       <NOKSummary nokItems={nokItems} tab="DC" />
 
       {DC_SECTIONS.map(function(s) {
         var sData = (data.dc.items||{})[s.key] || {};
+        var u2 = UI2 ? ui2DcSectionStats(data, s) : null;
         return (
-          <SectionBlock key={s.key} icon={s.icon} label={s.label} color={DC_COLOR}>
+          <SectionBlock key={s.key} icon={s.icon} label={s.label} color={DC_COLOR}
+            secId={"ui2-dc-" + s.key} tone="dc" uiIcon={UI2_DC_ICONS[s.key]} meta={u2 ? u2.meta : null} state={u2 ? u2.state : null}>
+            {(function(){
+            var mainN = (<React.Fragment>
             {/* Rappel des règles (toggle) */}
             <RulesPanel rules={s.rules} color={DC_COLOR} />
 
@@ -2846,13 +3462,16 @@ function DCTab({ data, setData, locked, isWGE, onUnlock }) {
               </div>
             )}
 
+            </React.Fragment>);
+            var strN = (<React.Fragment>
             {/* Photos par string (section strings uniquement) */}
             {s.hasStringPhotos && (
               <div style={{ marginBottom: 10 }}>
                 <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom: 8, marginTop: 4, flexWrap:"wrap", gap:8 }}>
+                  {UI2 ? <div style={{ fontSize: 15, fontWeight: 700 }}>Photos par string</div> : (
                   <div style={{ fontSize: 12, fontWeight: 700, color: DC_COLOR, textTransform: "uppercase", letterSpacing: "0.06em" }}>
                     📸 Photos par string
-                  </div>
+                  </div>)}
                   {isWGE && (
                     <button onClick={importStringsFromBriefing}
                       title="Complète les strings vides avec les données du Briefing · ne modifie jamais les strings déjà renseignées"
@@ -2879,21 +3498,33 @@ function DCTab({ data, setData, locked, isWGE, onUnlock }) {
               </div>
             )}
 
+            </React.Fragment>);
+            var phN = (<React.Fragment>
             {/* Photos de section */}
             {(s.photoCats||[]).length > 0 && (
               <div style={{ marginTop: s.hasStringPhotos ? 0 : 10 }}>
                 {s.hasStringPhotos && (
+                  UI2 ? <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 8 }}>Schéma global</div> : (
                   <div style={{ fontSize: 12, fontWeight: 700, color: DC_COLOR, textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: 8 }}>
                     📸 Schéma global
-                  </div>
+                  </div>)
                 )}
                 {renderPhotoSection(s.photoCats, data.dc.photos||{}, setPhotos)}
               </div>
             )}
+            </React.Fragment>);
+            var u2Split = UI2 && ((s.items||[]).length > 0 || (s.numericFields||[]).length > 0 || (s.selectFields||[]).length > 0) && (s.photoCats||[]).length > 0;
+            if (!u2Split) return <React.Fragment>{mainN}{strN}{phN}</React.Fragment>;
+            return <React.Fragment>
+              <div className="ui2-split"><div className="ui2-split-main">{mainN}</div><div className="ui2-split-aside">{phN}</div></div>
+              {strN}
+            </React.Fragment>;
+            })()}
           </SectionBlock>
         );
       })}
 
+      {UI2 && <div id="ui2-dc-fin" style={{ scrollMarginTop: 104, height: 1 }} />}
       {/* Clôture de journée DC */}
       <CloturJourneeBlock
         tab="DC"
@@ -2911,7 +3542,7 @@ function DCTab({ data, setData, locked, isWGE, onUnlock }) {
       />
 
       {/* Observations */}
-      <SectionBlock icon="📝" label="Observations & Remarques DC" color={DC_COLOR} defaultOpen={false}>
+      <SectionBlock icon="📝" label="Observations & Remarques DC" color={DC_COLOR} defaultOpen={false} secId="ui2-dc-obs" tone="dc" uiIcon="file">
         <textarea value={data.dc.observations||""} onChange={function(e){
           setData(function(prev){ var n=Object.assign({},prev); n.dc=Object.assign({},prev.dc,{observations:e.target.value}); return n; });
         }} placeholder="Observations libres…" style={{ minHeight: 90, resize: "vertical", width: "100%" }} />
@@ -2919,7 +3550,17 @@ function DCTab({ data, setData, locked, isWGE, onUnlock }) {
 
       </div>{/* end lock overlay */}
       {/* Lock DC button */}
-      {!data.meta.dcLocked && (
+      {UI2 && !data.meta.dcLocked && (
+        <div className="ui2-endzone ui2-lock" id="ui2-dc-lock">
+          <h3 className="ui2-endzone-t">Fin de l'étape DC</h3>
+          <button type="button" onClick={function(){
+            if (!window.confirm("Verrouiller la page DC ?\nLes modifications seront désactivées.\nSeuls les PMs We Green pourront déverrouiller.")) return;
+            setData(function(prev){ var n=Object.assign({},prev); n.meta=Object.assign({},prev.meta,{dcLocked:true}); return n; });
+          }}><Ui2Icon name="lock" size={18} />Clôturer le chantier DC et verrouiller la page</button>
+          <p>Une fois le chantier DC terminé et validé. Les champs DC ne seront plus modifiables ; les photos restent consultables. Seul un PM We Green peut déverrouiller.</p>
+        </div>
+      )}
+      {!UI2 && !data.meta.dcLocked && (
         <div style={{ marginTop: 20, textAlign: "center" }}>
           <button onClick={function(){
             if (!window.confirm("Verrouiller la page DC ?\nLes modifications seront désactivées.\nSeuls les PMs We Green pourront déverrouiller.")) return;
@@ -3098,7 +3739,19 @@ function BorneCard({ index, item, onChange, onRemove, canRemove, photos, setPhot
 // ── ACTab helpers (defined at TOP LEVEL · critical: defining inside ACTab
 //    creates a new function reference on every render → React unmounts/remounts
 //    children including <input> fields → focus lost after every keystroke) ───
-function ACGrandTitre({ title, emoji, children }) {
+function ACGrandTitre({ title, emoji, children, secId, meta, uiIcon, state }) {
+  if (UI2) {
+    return (
+      <section id={secId} className={"ui2-sec is-ac" + (state ? " st-" + state : "")}>
+        <div className="ui2-sec-h" style={{ cursor: "default" }}>
+          <span className="ui2-sec-ico"><Ui2Icon name={uiIcon || "layers"} /></span>
+          <span className="ui2-sec-t">{title}</span>
+          {meta && <span className="ui2-sec-meta">{meta}</span>}
+        </div>
+        <div className="ui2-sec-b" style={{ paddingTop: 14 }}>{children}</div>
+      </section>
+    );
+  }
   return (
     <div style={{ marginBottom: 18 }}>
       <div style={{ background: AC_COLOR, color: WHITE, fontWeight: 700, fontSize: 14,
@@ -3114,11 +3767,20 @@ function ACGrandTitre({ title, emoji, children }) {
   );
 }
 function ACSousTitre({ children }) {
+  if (UI2) return <div className="ui2-sub">{typeof children === "string" ? ui2StripEmoji(children) : children}</div>;
   return <div style={{ fontWeight: 700, fontSize: 13, color: AC_COLOR,
     borderBottom: "1.5px solid "+AC_LIGHT, paddingBottom: 7,
     marginBottom: 12, marginTop: 4 }}>{children}</div>;
 }
 function ACCheckRow({ checked, onToggle, label }) {
+  if (UI2) {
+    return (
+      <button type="button" role="checkbox" aria-checked={!!checked} className="ui2-row" onClick={onToggle}>
+        <span className="ui2-box">{checked && <Ui2Icon name="check" size={15} stroke={3} />}</span>
+        <span>{label}</span>
+      </button>
+    );
+  }
   return (
     <div onClick={onToggle} style={{ display:"flex", alignItems:"center", gap:10,
       padding:"8px 10px", borderRadius:7, marginBottom:5, cursor:"pointer",
@@ -3148,6 +3810,10 @@ function ACPZ({ catKey, label, hiRes, acPhotos, setPhotos }) {
 }
 
 function ACTab({ data, setData, locked, isWGE, onUnlock }) {
+  // Interface v2 : le rouge AC devient neutre à l'intérieur de l'onglet (le rouge = NOK uniquement)
+  var AC_COLOR = UI2 ? "#45453f" : AC_COLOR_BASE;
+  var AC_LIGHT = UI2 ? "#fafaf7" : AC_LIGHT_BASE;
+  var AC_BORDER = UI2 ? "#deded6" : AC_BORDER_BASE;
   var comp = calcACCompletion(data);
   var nokItems = collectNOK(data);
 
@@ -3220,11 +3886,12 @@ function ACTab({ data, setData, locked, isWGE, onUnlock }) {
     <div>
       {locked && <LockBanner tab="ac" onUnlock={onUnlock} isWGE={isWGE} />}
       <div className={locked ? "locked-section" : ""}>
-      <CompletionBar done={comp.done} total={comp.total} nokCount={comp.nokCount} color={AC_COLOR} />
+      {!UI2 && <CompletionBar done={comp.done} total={comp.total} nokCount={comp.nokCount} color={AC_COLOR} />}
       <NOKSummary nokItems={nokItems} tab="AC" />
 
       {/* 1 · Pré-chantier */}
-      <ACGrandTitre emoji="🔍" title="Pré-chantier">
+      <ACGrandTitre emoji="🔍" title="Pré-chantier" secId="ui2-ac-pre" uiIcon="search" meta={UI2 ? ui2AcMeta(data, "pre") : null} state={UI2 ? ui2AcState(data, "pre") : null}>
+        <Ui2Split main={
         <div style={{ background: AC_LIGHT, borderRadius: 8, padding: "10px 14px", marginBottom: 12,
           border: "1px solid "+AC_BORDER, fontSize: 13 }}>
           <div style={{ fontWeight: 600, marginBottom: 6, color: "#444" }}>📋 Photos à inclure :</div>
@@ -3233,12 +3900,12 @@ function ACTab({ data, setData, locked, isWGE, onUnlock }) {
             <li>TGBT avant travaux</li>
             <li>Numéro de série du compteur réseau</li>
           </ul>
-        </div>
-        <ACPZ acPhotos={acPhotos} setPhotos={setPhotos} catKey="ac_pre_general" label="📷 Photos pré-chantier" hiRes={true} />
+        </div>} aside={
+        <ACPZ acPhotos={acPhotos} setPhotos={setPhotos} catKey="ac_pre_general" label="📷 Photos pré-chantier" hiRes={true} />} />
       </ACGrandTitre>
 
       {/* 2 · Installation électrique */}
-      <ACGrandTitre emoji="⚡" title="Installation électrique">
+      <ACGrandTitre emoji="⚡" title="Installation électrique" secId="ui2-ac-install" uiIcon="bolt" meta={UI2 ? ui2AcMeta(data, "install") : null} state={UI2 ? ui2AcState(data, "install") : null}>
 
         <ACSousTitre>🔆 Onduleur / Batterie / Borne de recharge</ACSousTitre>
         <div style={{ fontSize: 12, color: MUTED, marginBottom: 10 }}>
@@ -3275,11 +3942,17 @@ function ACTab({ data, setData, locked, isWGE, onUnlock }) {
             </div>
           );
         })}
+        {UI2 ? (
+          <button type="button" className="ui2-add" onClick={addAppareil} style={{ marginBottom:24 }}>
+            <Ui2Icon name="plus" size={18} stroke={2.4} />Ajouter un onduleur / batterie / borne
+          </button>
+        ) : (
         <button onClick={addAppareil}
           style={{ width:"100%", padding:"9px", border:"2px dashed "+AC_BORDER, background:AC_LIGHT,
             color:AC_COLOR, borderRadius:8, fontSize:13, fontWeight:600, cursor:"pointer", marginBottom:20 }}>
           + Ajouter un onduleur / batterie / borne
         </button>
+        )}
 
         <ACSousTitre>🔋 Tableau(x) électriques</ACSousTitre>
         <div style={{ fontSize: 12, color: MUTED, marginBottom: 10 }}>
@@ -3325,20 +3998,30 @@ function ACTab({ data, setData, locked, isWGE, onUnlock }) {
             n.ac=Object.assign({},prev.ac,{
               acTableaux:(prev.ac.acTableaux||[]).concat([{type:"TGBT",nom:""}])
             }); return n; });
-        }} style={{ width:"100%", padding:"9px", border:"2px dashed "+AC_BORDER, background:AC_LIGHT,
+        }} className={UI2 ? "ui2-add" : undefined} type={UI2 ? "button" : undefined} style={UI2 ? undefined : { width:"100%", padding:"9px", border:"2px dashed "+AC_BORDER, background:AC_LIGHT,
           color:AC_COLOR, borderRadius:8, fontSize:13, fontWeight:600, cursor:"pointer" }}>
-          + Ajouter un TGBT / TD / Tableau de découplage
+          {UI2 ? <React.Fragment><Ui2Icon name="plus" size={18} stroke={2.4} />Ajouter un TGBT / TD / Tableau de découplage</React.Fragment> : "+ Ajouter un TGBT / TD / Tableau de découplage"}
         </button>
       </ACGrandTitre>
 
       {/* 3 · Mise à la terre */}
-      <ACGrandTitre emoji="🌍" title="Mise à la terre">
+      <ACGrandTitre emoji="🌍" title="Mise à la terre" secId="ui2-ac-terre" uiIcon="gauge" meta={UI2 ? ui2AcMeta(data, "terre") : null} state={UI2 ? ui2AcState(data, "terre") : null}>
         {(function(){
           var sData = (data.ac.items||{}).mesureTerre || {};
           return (
             <div>
+              <Ui2Split main={<React.Fragment>
               <div style={{ display:"flex", gap:10, marginBottom:14, flexWrap:"wrap" }}>
-                {[["OK","✅ Conforme","#27ae60"],["NOK","❌ Non conforme",AC_COLOR]].map(function(cfg){
+                {UI2 ? (
+                  <div className="ui2-check" role="group" aria-label="Mesure de terre">
+                    {[["OK","Conforme","ok","check"],["NOK","Non conforme","nok","x"]].map(function(cfg){
+                      var sel = sData.mesureTerreOK === cfg[0];
+                      return <button key={cfg[0]} type="button" className={"is-" + cfg[2]} aria-pressed={sel} style={{ padding: "0 14px" }}
+                        onClick={function(){ setItem("mesureTerre","mesureTerreOK", sel ? null : cfg[0]); }}>
+                        <Ui2Icon name={cfg[3]} size={16} stroke={2.6} />{cfg[1]}</button>;
+                    })}
+                  </div>
+                ) : [["OK","✅ Conforme","#27ae60"],["NOK","❌ Non conforme",AC_COLOR]].map(function(cfg){
                   var val=cfg[0],lbl=cfg[1],col=cfg[2];
                   var sel = sData.mesureTerreOK === val;
                   return <button key={val}
@@ -3353,24 +4036,26 @@ function ACTab({ data, setData, locked, isWGE, onUnlock }) {
                   value={sData.mesureTerreOKRemarque||""}
                   onChange={function(e){ setItem("mesureTerre","mesureTerreOKRemarque",e.target.value); }}
                   style={{ width:"100%", minHeight:64, fontSize:13, marginBottom:12, resize:"vertical",
-                    borderRadius:6, border:"1.5px solid "+AC_COLOR,
+                    borderRadius:6, border:"1.5px solid "+(UI2 ? "#c0392b" : AC_COLOR),
                     padding:"6px 10px", fontFamily:"inherit" }} />
               )}
-              <ACPZ acPhotos={acPhotos} setPhotos={setPhotos} catKey="mesure_terre_ph" label="📷 Photo de la mesure de terre" hiRes={true} />
+              </React.Fragment>} aside={
+              <ACPZ acPhotos={acPhotos} setPhotos={setPhotos} catKey="mesure_terre_ph" label="📷 Photo de la mesure de terre" hiRes={true} />} />
             </div>
           );
         })()}
       </ACGrandTitre>
 
       {/* 4 · Après-chantier */}
-      <ACGrandTitre emoji="🏁" title="Après-chantier">
-        <ACPZ acPhotos={acPhotos} setPhotos={setPhotos} catKey="ac_post_tubages" label="📷 Tubages & câblage (état final)" hiRes={true} />
-        <ACPZ acPhotos={acPhotos} setPhotos={setPhotos} catKey="ac_post_tgbt"   label="📷 TGBT après modifications" hiRes={true} />
+      <ACGrandTitre emoji="🏁" title="Après-chantier" secId="ui2-ac-apres" uiIcon="flag" meta={UI2 ? ui2AcMeta(data, "apres") : null} state={UI2 ? ui2AcState(data, "apres") : null}>
+        <Ui2Split main={
+        <ACPZ acPhotos={acPhotos} setPhotos={setPhotos} catKey="ac_post_tubages" label="📷 Tubages & câblage (état final)" hiRes={true} />} aside={
+        <ACPZ acPhotos={acPhotos} setPhotos={setPhotos} catKey="ac_post_tgbt"   label="📷 TGBT après modifications" hiRes={true} />} />
       </ACGrandTitre>
 
       {/* 5 · Configuration */}
-      <ACGrandTitre emoji="⚙️" title="Configuration">
-        {[
+      <ACGrandTitre emoji="⚙️" title="Configuration" secId="ui2-ac-config" uiIcon="layout" meta={UI2 ? ui2AcMeta(data, "config") : null} state={UI2 ? ui2AcState(data, "config") : null}>
+        <Ui2Split main={[
           ["configSysteme",    "Configuration du système"],
           ["creationCentrale", "Création de la centrale"],
           ["connexionInternet","Connexion de l'onduleur à internet"],
@@ -3379,14 +4064,15 @@ function ACTab({ data, setData, locked, isWGE, onUnlock }) {
         ].map(function(item){
           return <ACCheckRow key={item[0]} checked={!!acConfig[item[0]]}
             onToggle={function(){ setAcConfig(item[0]); }} label={item[1]} />;
-        })}
+        })} aside={
         <div style={{ marginTop:12 }}>
           <ACPZ acPhotos={acPhotos} setPhotos={setPhotos} catKey="ac_config_ph" label="📷 Photos configuration" hiRes={true} />
-        </div>
+        </div>} />
       </ACGrandTitre>
 
       {/* 6 · Schéma Unifilaire */}
-      <ACGrandTitre emoji="📐" title="Schéma Unifilaire">
+      <ACGrandTitre emoji="📐" title="Schéma Unifilaire" secId="ui2-ac-schema" uiIcon="file" meta={UI2 ? ui2AcMeta(data, "schema") : null} state={UI2 ? ui2AcState(data, "schema") : null}>
+        <Ui2Split main={<React.Fragment>
         <ACCheckRow checked={!!acSchemas.schemaUnifiliaire}
           onToggle={function(){ setAcSchemas("schemaUnifiliaire"); }}
           label="Schéma unifilaire" />
@@ -3409,12 +4095,12 @@ function ACTab({ data, setData, locked, isWGE, onUnlock }) {
             <li>Nommer les pièces</li>
           </ul>
         </div>
-
-        <ACPZ acPhotos={acPhotos} setPhotos={setPhotos} catKey="ac_schema_ph" label="📷 Photos schéma unifilaire" hiRes={true} />
+        </React.Fragment>} aside={
+        <ACPZ acPhotos={acPhotos} setPhotos={setPhotos} catKey="ac_schema_ph" label="📷 Photos schéma unifilaire" hiRes={true} />} />
       </ACGrandTitre>
 
       {/* 7 · Clôture de chantier */}
-      <ACGrandTitre emoji="🔒" title="Clôture de chantier">
+      <ACGrandTitre emoji="🔒" title="Clôture de chantier" secId="ui2-ac-cloture" uiIcon="lock" meta={UI2 ? ui2AcMeta(data, "cloture") : null} state={UI2 ? ui2AcState(data, "cloture") : null}>
         {(function(){
           var sData = (data.ac.items||{}).clotureAC || {};
           return AC_SECTIONS.find(function(s){ return s.key==="clotureAC"; }).items.map(function(it){
@@ -3426,6 +4112,7 @@ function ACTab({ data, setData, locked, isWGE, onUnlock }) {
         })()}
       </ACGrandTitre>
 
+      {UI2 && <div id="ui2-ac-fin" style={{ scrollMarginTop: 104, height: 1 }} />}
       {/* Clôture de journée AC */}
       <CloturJourneeBlock
         tab="AC"
@@ -3444,7 +4131,17 @@ function ACTab({ data, setData, locked, isWGE, onUnlock }) {
 
       </div>{/* end lock overlay */}
       {/* Lock AC button */}
-      {!data.meta.acLocked && (
+      {UI2 && !data.meta.acLocked && (
+        <div className="ui2-endzone ui2-lock" id="ui2-ac-lock">
+          <h3 className="ui2-endzone-t">Fin de l'étape AC</h3>
+          <button type="button" onClick={function(){
+            if (!window.confirm("Verrouiller la page AC ?\nLes modifications seront désactivées.\nSeuls les PMs We Green pourront déverrouiller.")) return;
+            setData(function(prev){ var n=Object.assign({},prev); n.meta=Object.assign({},prev.meta,{acLocked:true}); return n; });
+          }}><Ui2Icon name="lock" size={18} />Clôturer le chantier AC et verrouiller la page</button>
+          <p>Une fois le chantier AC terminé et validé. Les champs AC ne seront plus modifiables ; les photos restent consultables. Seul un PM We Green peut déverrouiller.</p>
+        </div>
+      )}
+      {!UI2 && !data.meta.acLocked && (
         <div style={{ marginTop: 20, textAlign: "center" }}>
           <button onClick={function(){
             if (!window.confirm("Verrouiller la page AC ?\nLes modifications seront désactivées.\nSeuls les PMs We Green pourront déverrouiller.")) return;
@@ -4088,6 +4785,11 @@ function SAVCard({ sav, idx, onChange, onDelete, photos, setPhotos, refChantier,
     "Planifié": { bg: "#e8f4fd", border: "#3498db", color: "#2980b9" }
   };
   var sc = statutColors[sav.statut] || { bg: "#fafafa", border: BORDER, color: MUTED };
+  if (UI2) {
+    // Interface v2 : carte neutre ; seule la pastille de statut porte la couleur
+    var u2badge = { "Résolu": "#1e7d43", "En attente de pièce": "#9a6100", "Escaladé WGE": "#c0392b", "Planifié": "#45453f" };
+    sc = { bg: "#fff", border: "#deded6", color: "#1a1a1a", badge: u2badge[sav.statut] || "#6b6b64" };
+  }
   var photoAvantKey = "sav_avant_" + sav.id;
   var photoApresKey = "sav_apres_" + sav.id;
 
@@ -4115,14 +4817,14 @@ function SAVCard({ sav, idx, onChange, onDelete, photos, setPhotos, refChantier,
       <div onClick={function(){ setOpen(function(o){ return !o; }); }}
         style={{ background: sc.bg, padding: "11px 14px", cursor: "pointer",
           display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <span style={{ fontWeight: 700, fontSize: 13, color: sc.color }}>
-          🔧 Intervention {idx + 1}
+        <span style={{ fontWeight: 700, fontSize: UI2 ? 16 : 13, color: sc.color }}>
+          {UI2 ? <React.Fragment>Intervention {idx + 1}</React.Fragment> : <React.Fragment>🔧 Intervention {idx + 1}</React.Fragment>}
         </span>
         <span style={{ fontSize: 12, color: MUTED }}>
-          {sav.date || "Sans date"}
+          {UI2 && sav.date ? sav.date.split("-").reverse().join("/") : (sav.date || "Sans date")}
           {sav.intervenant && " · " + sav.intervenant}
         </span>
-        <span style={{ fontSize: 11, fontWeight: 700, background: sc.border,
+        <span style={{ fontSize: 11, fontWeight: 700, background: sc.badge || sc.border,
           color: WHITE, borderRadius: 5, padding: "1px 8px", marginLeft: "auto" }}>
           {sav.statut}
         </span>
@@ -4137,9 +4839,10 @@ function SAVCard({ sav, idx, onChange, onDelete, photos, setPhotos, refChantier,
           onClick={function(e){ e.stopPropagation(); exportSavPdf(sav, idx, meta, photos); }}
           style={{ background: WHITE, border: "1px solid " + BORDER, color: "#1a1a1a", borderRadius: 999,
             padding: "4px 12px", minHeight: 32, fontSize: 12, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>
-          📄 PDF
+          {UI2 ? "PDF" : "📄 PDF"}
         </button>
-        <span style={{ color: MUTED, fontSize: 12 }}>{open ? "▲" : "▼"}</span>
+        {UI2 ? <span style={{ color: "var(--wg-ink-3)", display: "inline-flex", transform: open ? "rotate(180deg)" : "none" }}><Ui2Icon name="chevron" size={18} /></span>
+             : <span style={{ color: MUTED, fontSize: 12 }}>{open ? "▲" : "▼"}</span>}
       </div>
 
       {open && (
@@ -4253,6 +4956,8 @@ function AdminSection({ secDef, sec, isUp, editNote, noteVal, setNoteVal,
   var [nameVal, setNameVal] = React.useState("");
   var fileInputRef = React.useRef();
   var docs = (sec && sec.docs) || [];
+  // Interface v2 : une seule couleur pour toutes les sections de documents
+  if (UI2) secDef = Object.assign({}, secDef, { color: "#1B6B3A" });
 
   return (
     <div style={{ background: WHITE, border: "1px solid " + (dragOver ? secDef.color : BORDER),
@@ -4279,8 +4984,8 @@ function AdminSection({ secDef, sec, isUp, editNote, noteVal, setNoteVal,
             )}
           </div>
         ) : (
-          <div style={{ fontWeight: 700, fontSize: 12, color: secDef.color, display: "flex", alignItems: "center", gap: 6, minWidth: 0, flexWrap: "wrap" }}>
-            {secDef.label}
+          <div style={{ fontWeight: 700, fontSize: UI2 ? 15 : 12, color: UI2 ? "var(--wg-ink)" : secDef.color, display: "flex", alignItems: "center", gap: 6, minWidth: 0, flexWrap: "wrap" }}>
+            {UI2 ? ui2StripEmoji(secDef.label) : secDef.label}
             {docs.length > 0 && <span style={{ background: secDef.color + "22", borderRadius: 10, padding: "1px 8px", fontSize: 11 }}>{docs.length}</span>}
             {onRename && (
               <button onClick={function(){ setNameVal(secDef.plain || ""); setRenaming(true); }} title="Renommer cette section" aria-label="Renommer cette section"
@@ -4295,9 +5000,10 @@ function AdminSection({ secDef, sec, isUp, editNote, noteVal, setNoteVal,
                 fontSize: 15, padding: "2px 6px", lineHeight: 1 }}>✕</button>
           )}
           <button onClick={function(){ fileInputRef.current && fileInputRef.current.click(); }}
-            style={{ background: secDef.color, color: WHITE, border: "none", borderRadius: 7,
+            style={UI2 ? { background: "var(--wg-surface)", color: "var(--wg-green)", border: "1.5px solid var(--wg-green)", borderRadius: 6,
+              padding: "0 14px", minHeight: 40, fontSize: 14, fontWeight: 600, cursor: "pointer", display: "inline-flex", alignItems: "center", gap: 6, whiteSpace: "nowrap" } : { background: secDef.color, color: WHITE, border: "none", borderRadius: 7,
               padding: "5px 12px", fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
-            {isUp ? "⏳" : "➕ Ajouter"}
+            {UI2 ? (isUp ? "Envoi…" : <React.Fragment><Ui2Icon name="plus" size={16} stroke={2.4} />Ajouter</React.Fragment>) : (isUp ? "⏳" : "➕ Ajouter")}
           </button>
         </div>
       </div>
@@ -4317,9 +5023,9 @@ function AdminSection({ secDef, sec, isUp, editNote, noteVal, setNoteVal,
 
         {docs.length === 0 && (
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-            padding: "10px 0", color: dragOver ? secDef.color : "#ccc", fontSize: 12,
+            padding: "10px 0", color: dragOver ? secDef.color : (UI2 ? "var(--wg-ink-3)" : "#ccc"), fontSize: UI2 ? 13 : 12,
             fontWeight: dragOver ? 700 : 400, gap: 4, pointerEvents: "none", userSelect: "none" }}>
-            <span style={{ fontSize: 26 }}>{dragOver ? "⬇️" : "📂"}</span>
+            {UI2 && !dragOver ? <span className="ui2-pz-ico" style={{ width: 36, height: 36, borderRadius: 10, margin: 0 }}><Ui2Icon name="folder" size={20} /></span> : <span style={{ fontSize: 26 }}>{dragOver ? "⬇️" : "📂"}</span>}
             {dragOver ? "Déposez vos fichiers ici" : "Glissez-déposez ou cliquez « Ajouter »"}
           </div>
         )}
@@ -4488,6 +5194,25 @@ function AdminTab({ data, setData }) {
 
       {/* ── RGIE Conformité ── */}
       <div style={{ background: WHITE, border: "1px solid " + BORDER, borderRadius: 10, padding: "14px 16px", marginBottom: 14 }}>
+        {UI2 ? (
+          <React.Fragment>
+            <div style={{ fontWeight: 700, fontSize: 16, marginBottom: 10, display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ color: "var(--wg-green)", display: "inline-flex" }}><Ui2Icon name="bolt" /></span> Statut RGIE
+            </div>
+            <div className="ui2-seg" role="group" aria-label="Statut RGIE">
+              {[["conforme","Conforme","is-ok"],["non_conforme","Non conforme","is-nok"],["en_attente","En attente","is-wait"]].map(function(opt) {
+                var isActive = conformite === opt[0];
+                return (
+                  <button key={opt[0]} type="button" className={opt[2]} aria-pressed={isActive}
+                    onClick={function(){ setAdmin(function(a){ return Object.assign({},a,{rgieConformite: isActive?"":opt[0]}); }); }}>
+                    {opt[1]}
+                  </button>
+                );
+              })}
+            </div>
+          </React.Fragment>
+        ) : (
+        <React.Fragment>
         <div style={{ fontWeight: 700, fontSize: 13, color: "#8e44ad", marginBottom: 10, display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ fontSize: 18 }}>⚡</span> Statut RGIE
         </div>
@@ -4504,6 +5229,8 @@ function AdminTab({ data, setData }) {
             );
           })}
         </div>
+        </React.Fragment>
+        )}
         {conformite === "non_conforme" && (
           <div style={{ marginTop: 10, padding: "8px 11px", background: "#fdecea", borderRadius: 7, fontSize: 12, color: "#c0392b", border: "1px solid #f1948a" }}>
             ⚠️ Non-conformité RGIE · assurez-vous de joindre le rapport et les documents GRD correspondants.
@@ -4617,7 +5344,19 @@ function SAVTab({ data, setData }) {
   return (
     <div>
       {/* Stats header */}
-      {total > 0 && (
+      {UI2 && total > 0 && (
+        <div className="tnum" style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", background: "var(--wg-surface)", border: "1px solid var(--wg-line)", borderRadius: 10, marginBottom: 16 }}>
+          {[[resolus, resolus > 1 ? "Résolues" : "Résolue", "var(--wg-ok)"], [enAttente, "En cours", enAttente > 0 ? "var(--wg-wait)" : "var(--wg-ink)"], [total, "Total", "var(--wg-ink)"]].map(function(c, k){
+            return (
+              <div key={k} style={{ padding: "10px 12px", borderLeft: k ? "1px solid var(--wg-line-2)" : "none" }}>
+                <div style={{ fontSize: 22, fontWeight: 700, color: c[2], lineHeight: 1.1 }}>{c[0]}</div>
+                <div style={{ fontSize: 13, color: "var(--wg-ink-3)" }}>{c[1]}</div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {!UI2 && total > 0 && (
         <div style={{ display: "flex", gap: 10, marginBottom: 16, flexWrap: "wrap" }}>
           <div style={{ flex: 1, minWidth: 100, background: "#f0fff4", border: "1px solid #a8e6c0",
             borderRadius: 9, padding: "10px 14px", textAlign: "center" }}>
@@ -4661,7 +5400,8 @@ function SAVTab({ data, setData }) {
 
       {/* Add button */}
       <button onClick={function(){ setSavList(function(l){ return l.concat([makeDefaultSAV()]); }); }}
-        style={{ width: "100%", padding: "12px", border: "2px dashed #f39c12",
+        style={UI2 ? { width: "100%", minHeight: 52, padding: "12px", border: "none", background: "var(--wg-green)", color: "#fff", borderRadius: 8,
+          fontSize: 15, fontWeight: 700, cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", gap: 8 } : { width: "100%", padding: "12px", border: "2px dashed #f39c12",
           background: "#fffdf0", color: "#856404", borderRadius: 9,
           fontSize: 14, fontWeight: 700, cursor: "pointer",
           display: "flex", alignItems: "center", justifyContent: "center", gap: 8 }}>
@@ -4744,13 +5484,13 @@ function MaintenanceTab({ data, setData }) {
                 padding:"12px 14px", marginBottom:8, cursor:"pointer",
                 display:"flex", alignItems:"center", gap:12, flexWrap:"wrap" }}>
               <div style={{ flex:1, minWidth:0 }}>
-                <div style={{ fontWeight:700, fontSize:14 }}>
-                  🔩 Visite {i + 1}
+                <div style={{ fontWeight:700, fontSize: UI2 ? 16 : 14 }}>
+                  {UI2 ? <React.Fragment>Visite {i + 1}</React.Fragment> : <React.Fragment>🔩 Visite {i + 1}</React.Fragment>}
                 </div>
                 <div style={{ fontSize:11, color:MUTED, marginTop:3 }}>
                   {fmtDate(visite.date)}
                   {visite.responsable && " · " + visite.responsable}
-                  {" · " + onds.length + " onduleur(s)"}
+                  {UI2 ? " · " + ui2Plural(onds.length, "onduleur", "onduleurs") : " · " + onds.length + " onduleur(s)"}
                 </div>
               </div>
               <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
@@ -4770,17 +5510,20 @@ function MaintenanceTab({ data, setData }) {
                 e.stopPropagation();
                 if (!window.confirm("Supprimer cette visite ?")) return;
                 deleteVisite(i);
-              }} style={{ background:"#fdecea", border:"none", color:"#c0392b",
-                borderRadius:6, padding:"5px 10px", fontSize:12, cursor:"pointer", minHeight:0 }}>
-                🗑
+              }} title="Supprimer cette visite" aria-label={"Supprimer la visite " + (i + 1)}
+                style={UI2 ? { background:"none", border:"1px solid var(--wg-line)", color:"var(--wg-nok)", borderRadius:6, padding:0, width:40, height:40, minHeight:40, display:"inline-flex", alignItems:"center", justifyContent:"center", cursor:"pointer" }
+                           : { background:"#fdecea", border:"none", color:"#c0392b", borderRadius:6, padding:"5px 10px", fontSize:12, cursor:"pointer", minHeight:0 }}>
+                {UI2 ? <Ui2Icon name="x" size={18} /> : "🗑"}
               </button>
-              <span style={{ color:MUTED, fontSize:14 }}>›</span>
+              {UI2 ? <span style={{ color:"var(--wg-ink-3)", display:"inline-flex", transform:"rotate(-90deg)" }}><Ui2Icon name="chevron" size={20} /></span>
+                   : <span style={{ color:MUTED, fontSize:14 }}>›</span>}
             </div>
           );
         })}
 
         <button onClick={addVisite}
-          style={{ width:"100%", padding:"12px", border:"2px dashed "+GREEN_MID,
+          style={UI2 ? { width:"100%", minHeight:52, padding:"12px", border:"none", background:"var(--wg-green)", color:"#fff", borderRadius:8,
+            fontSize:15, fontWeight:700, cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center", gap:8 } : { width:"100%", padding:"12px", border:"2px dashed "+GREEN_MID,
             background:GREEN_LIGHT, color:GREEN, borderRadius:9,
             fontSize:14, fontWeight:700, cursor:"pointer",
             display:"flex", alignItems:"center", justifyContent:"center", gap:8 }}>
@@ -5207,6 +5950,8 @@ function ProgressPanel({ data, onClose }) {
       )}
 
       {/* Panel header */}
+      {UI2 ? <Ui2PanelHead icon="calendar" title="Avancement par jour" onClose={onClose}
+        sub={[data.meta.ref, data.meta.client, totalPhotos > 0 ? ui2Plural(totalPhotos, "photo", "photos") : null].filter(Boolean).join(" · ")} /> : (
       <div style={{ padding:"13px 16px", borderBottom:"1px solid #e8e8e4",
         display:"flex", alignItems:"center", justifyContent:"space-between",
         background:GREEN, color:WHITE, flexShrink:0 }}>
@@ -5220,11 +5965,17 @@ function ProgressPanel({ data, onClose }) {
         <button onClick={onClose} style={{ background:"rgba(255,255,255,0.2)", border:"none",
           color:WHITE, borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:16 }}>✕</button>
       </div>
+      )}
 
       {/* View toggle */}
       <div style={{ display:"flex", gap:0, flexShrink:0, borderBottom:"1px solid #e8e8e4" }}>
         {[["byDay","📅 Par jour"],["byPerson","👤 Par intervenant"]].map(function(opt){
           var active = viewMode===opt[0];
+          if (UI2) return (
+            <button key={opt[0]} type="button" className="ui2-ptab" aria-selected={active} onClick={function(){ setViewMode(opt[0]); }}>
+              <Ui2Icon name={opt[0]==="byDay" ? "calendar" : "user"} size={16} />{ui2StripEmoji(opt[1])}
+            </button>
+          );
           return (
             <button key={opt[0]} onClick={function(){ setViewMode(opt[0]); }}
               style={{ flex:1, padding:"8px 4px", border:"none", borderRadius:0, fontSize:11,
@@ -5577,6 +6328,8 @@ function HistoryPanel({ refChantier, sheetId, sheetLabel, onRestore, onClose }) 
     <div style={{ position:"fixed", top:0, right:0, bottom:0, width:"min(480px,100vw)",
       background:WHITE, boxShadow:"-4px 0 28px rgba(0,0,0,0.15)", zIndex:9990,
       display:"flex", flexDirection:"column", fontFamily:"inherit" }}>
+      {UI2 ? <Ui2PanelHead icon="history" title={"Historique · " + refChantier} onClose={onClose}
+        sub={sheetLabel || (!sheetId ? "Aucune feuille ouverte · journal global seulement" : null)} /> : (
       <div style={{ padding:"13px 16px", borderBottom:"1px solid #e8e8e4",
         display:"flex", alignItems:"center", justifyContent:"space-between",
         background:GREEN, color:WHITE, flexShrink:0 }}>
@@ -5588,8 +6341,12 @@ function HistoryPanel({ refChantier, sheetId, sheetLabel, onRestore, onClose }) 
         <button onClick={onClose} style={{ background:"rgba(255,255,255,0.18)", border:"none",
           color:WHITE, borderRadius:6, padding:"3px 9px", cursor:"pointer", fontSize:15 }}>✕</button>
       </div>
+      )}
       <div style={{ display:"flex", borderBottom:"1px solid #e8e8e4", flexShrink:0 }}>
         {(sheetId ? [["audit","📝 Journal"],["versions","🔄 Versions"]] : [["audit","📝 Journal"]]).map(function(t) {
+          if (UI2) return <button key={t[0]} type="button" className="ui2-ptab" aria-selected={tab===t[0]} onClick={function(){ setTab(t[0]); }}>
+            <Ui2Icon name={t[0]==="audit" ? "list" : "refresh"} size={16} />{ui2StripEmoji(t[1])}{loading ? "" : " (" + (t[0]==="audit" ? auditLog.length : versions.length) + ")"}
+          </button>;
           return <button key={t[0]} onClick={function(){ setTab(t[0]); }}
             style={{ flex:1, padding:"9px 4px", border:"none",
               background:tab===t[0]?"#f0f7f2":WHITE, color:tab===t[0]?GREEN:MUTED,
@@ -5749,6 +6506,7 @@ function ChantierPanel({ refChantier, onClose }) {
       display:"flex", flexDirection:"column", fontFamily:"inherit" }}>
 
       {/* Header */}
+      {UI2 ? <Ui2PanelHead icon="clipboard" title="Briefing de chantier" sub={refChantier + " · lecture seule"} onClose={onClose} /> : (
       <div style={{ padding:"13px 16px", borderBottom:"1px solid #e8e8e4",
         display:"flex", alignItems:"center", justifyContent:"space-between",
         background:"#2e8b57", color:WHITE, flexShrink:0 }}>
@@ -5761,6 +6519,7 @@ function ChantierPanel({ refChantier, onClose }) {
         <button onClick={onClose} style={{ background:"rgba(255,255,255,0.2)", border:"none",
           color:WHITE, borderRadius:6, padding:"4px 10px", cursor:"pointer", fontSize:16 }}>✕</button>
       </div>
+      )}
 
       {/* Read-only badge */}
       <div style={{ background:"#fff8e1", borderBottom:"1px solid #ffe082",
@@ -6765,33 +7524,46 @@ function CloturJourneeBlock({ tab, tabColor, journees, setJournees, locked, refC
 
   return (
     <div id="no-print" style={{ marginBottom: 8 }}>
-      <div style={{ background:"#fff8e8", border:"2px solid #f39c12", borderRadius:10, overflow:"hidden", marginBottom:8 }}>
+      <div style={UI2 ? { background:"#fff", border:"1px solid #deded6", borderRadius:10, overflow:"hidden", marginBottom:8 } : { background:"#fff8e8", border:"2px solid #f39c12", borderRadius:10, overflow:"hidden", marginBottom:8 }}>
 
         {/* ── Bandeau titre ── */}
-        <div style={{ background:"#f39c12", padding:"10px 14px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
-          <div style={{ fontWeight:700, fontSize:13, color:"#fff", display:"flex", alignItems:"center", gap:8 }}>
-            <span style={{ fontSize:18 }}>📅</span>
+        <div style={UI2 ? { background:"#fff", padding:"12px 14px", display:"flex", alignItems:"center", justifyContent:"space-between", gap:10, flexWrap:"wrap" } : { background:"#f39c12", padding:"10px 14px", display:"flex", alignItems:"center", justifyContent:"space-between" }}>
+          <div style={UI2 ? { fontWeight:700, fontSize:16, color:"#1a1a1a", display:"flex", alignItems:"center", gap:8 } : { fontWeight:700, fontSize:13, color:"#fff", display:"flex", alignItems:"center", gap:8 }}>
+            {UI2 ? <span style={{ color:"#1B6B3A", display:"inline-flex" }}><Ui2Icon name="calendar" /></span> : <span style={{ fontSize:18 }}>📅</span>}
             Clôture de journée
             {sortedJournees.length > 0 && (
-              <span style={{ background:"rgba(255,255,255,0.25)", borderRadius:12, padding:"1px 9px", fontSize:12 }}>
+              <span style={UI2 ? { background:"#f0f7f2", color:"#14532d", borderRadius:12, padding:"1px 9px", fontSize:13, fontWeight:600 } : { background:"rgba(255,255,255,0.25)", borderRadius:12, padding:"1px 9px", fontSize:12 }}>
                 {sortedJournees.length} journée{sortedJournees.length>1?"s":""}
               </span>
             )}
           </div>
-          {!locked && !showForm && (
+          {!locked && !showForm && (UI2 ? (
+            <button onClick={openForm} type="button"
+              style={{ background:"#1B6B3A", border:"none", borderRadius:6, padding:"0 16px", minHeight:44,
+                fontSize:15, fontWeight:700, color:"#fff", cursor:"pointer", whiteSpace:"nowrap", display:"inline-flex", alignItems:"center", gap:6 }}>
+              <Ui2Icon name="plus" size={18} stroke={2.4} />Clôturer la journée
+            </button>
+          ) : (
             <button onClick={openForm}
               style={{ background:"#fff", border:"none", borderRadius:7, padding:"6px 14px",
                 fontSize:12, fontWeight:700, color:"#f39c12", cursor:"pointer", whiteSpace:"nowrap" }}>
               ➕ Clôturer la journée
             </button>
-          )}
+          ))}
         </div>
 
         {/* ── Sous-titre ── */}
+        {UI2 ? (
+          <div style={{ padding:"0 14px 12px", fontSize:14, color:"#5f5f58", lineHeight:1.45,
+            borderBottom: (sortedJournees.length>0||showForm) ? "1px solid #ebebe5" : "none" }}>
+            À faire chaque soir : la clôture apparaît dans la feuille d'avancement du PM.
+          </div>
+        ) : (
         <div style={{ padding:"7px 14px", fontSize:12, color:"#856404",
           borderBottom: (sortedJournees.length>0||showForm) ? "1px solid #fdd98a" : "none" }}>
           À compléter <strong>en fin de journée</strong> · votre clôture sera visible dans la feuille d'avancement.
         </div>
+        )}
 
         {/* ── Formulaire ── */}
         {showForm && (
@@ -7966,27 +8738,36 @@ function AsBuiltViewer({ wgeUser }) {
       {/* ═══ HEADER ═══════════════════════════════════════════════════════════ */}
       {isViewerWGE ? (
         /* ── MODE ÉDITION WGE ─────────────────────────────────────────── */
-        <div className="ab-no-print" style={{ background:"#1a3a2a", color:"#fff",
+        <div className={"ab-no-print" + (UI2AB ? " ui2ab-bar" : "")} style={{ background:"#1a3a2a", color:"#fff",
           borderBottom:"3px solid #f39c12", position:"sticky", top:0, zIndex:100 }}>
           {/* Bandeau "Mode édition" */}
-          <div style={{ background:"#f39c12", color:"#1a1a1a", padding:"4px 20px",
+          <div className={UI2AB ? "ui2ab-mode" : undefined} style={{ background:"#f39c12", color:"#1a1a1a", padding:"4px 20px",
             fontSize:11, fontWeight:700, display:"flex", alignItems:"center", gap:8 }}>
-            ✏️ MODE ÉDITION · Page de travail interne (non visible par le client)
+            {UI2AB ? <React.Fragment><Ui2Icon name="lock" size={15} /><span><b>Mode édition</b> · page de travail interne, non visible par le client</span></React.Fragment> : "✏️ MODE ÉDITION · Page de travail interne (non visible par le client)"}
           </div>
           {/* Note explicative */}
+          {UI2AB ? (
+          <div className="ui2ab-note">
+            <span><Ui2Icon name="check" size={14} stroke={2.6} /><b>Coche / croix sur chaque photo</b> : incluse ou exclue de la vue client</span>
+            <span><Ui2Icon name="file" size={14} /><b>Infos techniques vides</b> : non affichées côté client</span>
+            <span><Ui2Icon name="eye" size={14} /><b>Vue client</b> : vérifier le rendu final avant envoi</span>
+          </div>
+          ) : (
           <div style={{ background:"rgba(255,255,255,0.08)", padding:"6px 20px", fontSize:11, color:"rgba(255,255,255,0.85)", borderBottom:"1px solid rgba(255,255,255,0.1)" }}>
             💡 <strong>✓ / ✕ sur chaque photo</strong> = incluse ou exclue de la vue client &nbsp;·&nbsp;
             Les <strong>informations techniques vides</strong> n'apparaissent pas côté client &nbsp;·&nbsp;
             <strong>Cliquez 👁 Vue client</strong> pour vérifier le rendu final avant envoi
           </div>
-          <div style={{ padding:"10px 20px", display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:8 }}>
-            <div>
-              <div style={{ fontWeight:700, fontSize:15 }}>📋 AS-Built · {ref}</div>
+          )}
+          <div className={UI2AB ? "ui2ab-row" : undefined} style={{ padding:"10px 20px", display:"flex", alignItems:"center", justifyContent:"space-between", flexWrap:"wrap", gap:8 }}>
+            {UI2AB && <img className="ui2ab-logo" src={LOGO_SRC} alt="We Green, Beyond Energy" />}
+            <div className={UI2AB ? "ui2ab-title" : undefined}>
+              <div style={{ fontWeight:700, fontSize:15 }}>{UI2AB ? "AS-Built · " + ref : <React.Fragment>📋 AS-Built · {ref}</React.Fragment>}</div>
               {meta.client && <div style={{ fontSize:12, opacity:0.8 }}>{meta.client}{meta.adresse?" · "+meta.adresse:""}</div>}
             </div>
-            <div style={{ display:"flex", gap:8, flexWrap:"wrap", alignItems:"center" }}>
+            <div className={UI2AB ? "ui2ab-actions" : undefined} style={{ display:"flex", gap:8, flexWrap:"wrap", alignItems:"center" }}>
               {/* Actions WGE */}
-              <button onClick={function(){
+              <button className={UI2AB ? "ui2ab-btn is-primary" : undefined} onClick={function(){
                 var clientUrl = window.location.origin + window.location.pathname +
                   "?client=1&ref=" + encodeURIComponent(ref) +
                   (activeId ? "&sheet=" + activeId : "") + "&preview=client";
@@ -7994,9 +8775,9 @@ function AsBuiltViewer({ wgeUser }) {
               }}
                 style={{ background:"#27ae60", border:"none", color:"#fff",
                   borderRadius:6, padding:"7px 14px", fontSize:12, fontWeight:700, cursor:"pointer" }}>
-                👁 Vue client
+                {UI2AB ? <React.Fragment><Ui2Icon name="eye" size={16} />Vue client</React.Fragment> : "👁 Vue client"}
               </button>
-              <button onClick={function(){
+              <button className={UI2AB ? "ui2ab-btn" : undefined} onClick={function(){
                 var clientName = (meta.client || "client").toLowerCase()
                   .normalize("NFD").replace(/[̀-ͯ]/g,"")
                   .replace(/[^a-z0-9]/g,"").slice(0,20) || "client";
@@ -8030,9 +8811,9 @@ function AsBuiltViewer({ wgeUser }) {
               }}
                 style={{ background:"rgba(255,255,255,0.15)", border:"1px solid rgba(255,255,255,0.3)", color:"#fff",
                   borderRadius:6, padding:"7px 14px", fontSize:12, fontWeight:700, cursor:"pointer" }}>
-                📧 Envoyer au client
+                {UI2AB ? <React.Fragment><Ui2Icon name="mail" size={16} />Envoyer au client</React.Fragment> : "📧 Envoyer au client"}
               </button>
-              <button onClick={function(){
+              <button className={UI2AB ? "ui2ab-btn" : undefined} onClick={function(){
                 var clientUrl = window.location.origin + window.location.pathname +
                   "?client=1&ref=" + encodeURIComponent(ref) +
                   (activeId ? "&sheet=" + activeId : "");
@@ -8042,13 +8823,13 @@ function AsBuiltViewer({ wgeUser }) {
               }}
                 style={{ background:"rgba(255,255,255,0.15)", border:"1px solid rgba(255,255,255,0.3)", color:"#fff",
                   borderRadius:6, padding:"7px 14px", fontSize:12, fontWeight:700, cursor:"pointer" }}>
-                🔗 Lien client
+                {UI2AB ? <React.Fragment><Ui2Icon name="link" size={16} />Lien client</React.Fragment> : "🔗 Lien client"}
               </button>
-              <button onClick={function(){ setForcePrintClient(true); }}
+              <button className={UI2AB ? "ui2ab-btn" : undefined} onClick={function(){ setForcePrintClient(true); }}
                 title="Imprime exactement ce que voit le client, quel que soit votre mode d'affichage actuel"
                 style={{ background:"rgba(255,255,255,0.15)", border:"1px solid rgba(255,255,255,0.3)", color:"#fff",
                   borderRadius:6, padding:"7px 14px", fontSize:12, fontWeight:700, cursor:"pointer" }}>
-                🖨️ Imprimer PDF
+                {UI2AB ? <React.Fragment><Ui2Icon name="printer" size={16} />Imprimer PDF</React.Fragment> : "🖨️ Imprimer PDF"}
               </button>
             </div>
           </div>
@@ -8428,7 +9209,7 @@ function WhatsAppNotify({ data, tab }) {
         </pre>
       )}
 
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", opacity: missingDuree ? 0.45 : 1, pointerEvents: missingDuree ? "none" : "auto" }}>
+      <div className={UI2 ? "ui2-notify-row" : undefined} style={{ display: "flex", gap: 8, flexWrap: "wrap", opacity: missingDuree ? 0.45 : 1, pointerEvents: missingDuree ? "none" : "auto" }}>
         {waUrlPM ? (
           <a href={waUrlPM} target="_blank" rel="noopener noreferrer"
             style={{ display: "inline-flex", alignItems: "center", gap: 7,
@@ -8717,10 +9498,11 @@ function HeaderSection({ data, setData, onLoad, onPrefill, prefillMsg, loading }
   }, [data.meta.ref, data.meta.client]);
   function setMeta(key, val) { setData(function(prev){ var n=Object.assign({},prev); n.meta=Object.assign({},prev.meta); n.meta[key]=val; return n; }); }
   return (
-    <div style={{ background: WHITE, padding: "14px", borderBottom: "1px solid #e8e8e4" }}>
+    <div className={UI2 ? "ui2-id" : undefined} style={{ background: WHITE, padding: "14px", borderBottom: "1px solid #e8e8e4" }}>
       <button type="button" onClick={function(){ setIdOpen(!idOpen); setIdAuto(false); }} aria-expanded={idOpen}
         style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", background: "none", border: "none", padding: "0 0 " + (idOpen ? 12 : 0) + "px", cursor: "pointer", textAlign: "left", fontFamily: "inherit", minHeight: 32 }}>
-        <span style={{ fontWeight: 700, fontSize: 14, color: GREEN, whiteSpace: "nowrap" }}>Identification du chantier</span>
+        {UI2 && <span className="ui2-pz-ico" aria-hidden="true" style={{ margin: 0 }}><Ui2Icon name="clipboard" size={15} /></span>}
+        <span style={{ fontWeight: 700, fontSize: UI2 ? 15 : 14, color: UI2 ? "var(--wg-ink)" : GREEN, whiteSpace: "nowrap" }}>Identification du chantier</span>
         {!idOpen && (
           <span style={{ flex: 1, minWidth: 0, fontSize: 13, color: MUTED, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {[data.meta.ref, data.meta.client, data.meta.pm].filter(Boolean).join(" · ")}
@@ -11394,6 +12176,22 @@ function App() {
   var [showProgress, setShowProgress] = useState(false);
   var [showDocs, setShowDocs] = useState(false);
   var [showSearch, setShowSearch] = useState(false);
+  // ── Interface v2 : état d'affichage uniquement (n'intervient pas dans la sauvegarde) ──
+  var [ui2Menu, setUi2Menu] = useState(false);
+  var [ui2SavedAt, setUi2SavedAt] = useState(null);
+  var [ui2Err, setUi2Err] = useState(false);
+  var [ui2SheetOpen, setUi2SheetOpen] = useState(false);
+  useEffect(function(){
+    if (!UI2) return;
+    if (saveStatus === "saved") { setUi2SavedAt(new Date()); setUi2Err(false); }
+    if (saveStatus === "error") setUi2Err(true);
+  }, [saveStatus]);
+  useEffect(function(){
+    if (!UI2 || !ui2Menu) return;
+    function onKey(e){ if (e.key === "Escape") setUi2Menu(false); }
+    window.addEventListener("keydown", onKey);
+    return function(){ window.removeEventListener("keydown", onKey); };
+  }, [ui2Menu]);
   useEffect(function(){
     function onK(e) {
       if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
@@ -11983,9 +12781,145 @@ function App() {
   // Mode client (URL ?client=1) ou connecté comme client → AS-Built viewer
   if (CLIENT_MODE || (user && user.type === "client")) return <AsBuiltViewer wgeUser={null} />;
 
+  // ── Interface v2 : actions de l'en-tête (mêmes actions que l'interface classique) ──
+  var ui2IsWGE = !!(user && (user.type === "wge" || isWGEEmail(user.email)));
+  function ui2OpenAsBuilt() {
+    var url = window.location.origin + window.location.pathname +
+      "?asbuilt=1&ref=" + encodeURIComponent(data.meta.ref) +
+      (currentSheetId ? "&sheet=" + currentSheetId : "");
+    window.open(url, "_blank");
+  }
+  function ui2SaveNow() {
+    if (saveTimerRef.current) { clearTimeout(saveTimerRef.current); saveTimerRef.current = null; }
+    doSave();
+  }
+  function ui2RetrySave() {
+    setSaveStatus("idle");
+    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
+    doSave();
+  }
+  async function ui2TestSupabase() {
+    try {
+      var res = await fetch(SUPA_URL + "/rest/v1/feuilles_controle?limit=1",
+        { headers: { "apikey": SUPA_KEY, "Authorization": "Bearer " + SUPA_KEY } });
+      alert(res.ok ? "✅ Connexion Supabase OK. Vérifiez la RLS policy." : "❌ Supabase inaccessible. HTTP " + res.status);
+    } catch(e) { alert("❌ Réseau : " + e.message); }
+  }
+  var ui2Actions = [
+    { k: "hist", icon: "history", label: "Historique", show: true, disabled: !currentSheetId,
+      title: currentSheetId ? "Historique des versions" : "Ouvrez ou créez une feuille pour accéder à l'historique",
+      onClick: function(){ if (currentSheetId) setShowHistory(true); } },
+    { k: "search", icon: "search", label: "Rechercher", show: ui2IsWGE, title: "Rechercher un rapport (Ctrl+K / ⌘K)",
+      onClick: function(){ setShowSearch(true); } },
+    { k: "fiche", icon: "file", label: "Fiche chantier", show: !!data.meta.ref, pressed: showChantier,
+      onClick: function(){ setShowChantier(function(v){ return !v; }); } },
+    { k: "avanc", icon: "calendar", label: "Avancement", show: !!data.meta.ref, pressed: showProgress,
+      onClick: function(){ setShowProgress(function(v){ return !v; }); } },
+    { k: "print", icon: "printer", label: "Imprimer", show: true, onClick: function(){ window.print(); } },
+    { k: "asb", icon: "clipboard", label: "AS-Built", show: !!data.meta.ref, strong: true,
+      title: "Ouvrir la page de travail AS-Built (photos, PDFs, impression)", onClick: ui2OpenAsBuilt }
+  ].filter(function(a){ return a.show; });
+  var ui2Status = (function(){
+    if (!data.meta.ref) return { c: "", i: "alert", t: "Saisissez la référence chantier pour enregistrer" };
+    if (unsentCount > 0) return { c: "is-wait", i: "cloud", t: ui2Plural(unsentCount, "photo", "photos") + " en attente d'envoi", btn: "retry" };
+    if (saveStatus === "error" || (ui2Err && pendingChanges)) return { c: "is-err", i: "alert", t: "Échec de l'enregistrement", btn: "retry", test: true };
+    if (saveStatus === "saving") return { c: "is-busy", i: "refresh", t: "Enregistrement…" };
+    if (pendingChanges) return { c: "is-wait", i: "save", t: "Modifications non enregistrées", btn: currentSheetId ? "save" : null };
+    // Même condition que le bouton « Sauvegarder » de l'interface classique
+    var canForce = saveStatus === "idle" && !!currentSheetId;
+    if (ui2SavedAt) return { c: "is-ok", i: "cloud", t: "Enregistré à " + ui2SavedAt.toLocaleTimeString("fr-BE", { hour: "2-digit", minute: "2-digit" }), btn: canForce ? "save" : null };
+    return { c: "is-ok", i: "cloud", t: "À jour", btn: canForce ? "save" : null };
+  })();
+
   return (
     <div style={{ minHeight: "100vh", background:"#f4f4f0", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" }}>
+      {UI2 && (
+        <div className="no-print">
+          {unsentCount > 0 && (
+            <div style={{ position:"fixed", top:0, left:0, right:0, zIndex:99998,
+              background:"#9a6100", color:WHITE, padding:"9px 14px", fontSize:13, lineHeight:1.5, display:"flex", gap:10, alignItems:"center" }}>
+              <Ui2Icon name="cloud" size={18} />
+              <span style={{ flex:1 }}><b>{unsentCount} photo{unsentCount>1?"s":""} en cours d'envoi.</b> Restez sur la page avec du réseau : nouvelle tentative automatique.</span>
+              <button onClick={function(){ if (saveTimerRef.current) clearTimeout(saveTimerRef.current); doSave(); }}
+                style={{ background:"rgba(255,255,255,0.22)", border:"none", color:WHITE, borderRadius:6, padding:"6px 12px", cursor:"pointer", flexShrink:0, fontWeight:700, minHeight:36 }}>Réessayer</button>
+            </div>
+          )}
+          {storageWarning && (
+            <div style={{ position:"fixed", top:0, left:0, right:0, zIndex:99999,
+              background:"#c0392b", color:WHITE, padding:"10px 14px", fontSize:13, lineHeight:1.5, display:"flex", gap:10, alignItems:"flex-start" }}>
+              <Ui2Icon name="alert" size={18} />
+              <span style={{ flex:1 }}>{storageWarning}</span>
+              <button onClick={function(){ setStorageWarning(null); }} aria-label="Fermer"
+                style={{ background:"rgba(255,255,255,0.2)", border:"none", color:WHITE, borderRadius:6, padding:"4px 8px", cursor:"pointer", flexShrink:0, minHeight:32 }}><Ui2Icon name="x" size={16} /></button>
+            </div>
+          )}
+          <header className="ui2-hdr">
+            <img className="ui2-hdr-logo" src={LOGO_SRC} alt="We Green, Beyond Energy" />
+            <span className="ui2-hdr-div" aria-hidden="true" />
+            <div className="ui2-hdr-title">
+              <b>Rapport de chantier</b>
+              <span>{data.meta.nom_tache ? data.meta.nom_tache : (data.meta.ref ? data.meta.ref : "We Green Energy")}</span>
+            </div>
+            <nav className="ui2-hdr-actions" aria-label="Actions du rapport">
+              {ui2Actions.map(function(a){
+                return (
+                  <button key={a.k} type="button" className={"ui2-hbtn" + (a.strong ? " is-strong" : "")} title={a.title}
+                    disabled={!!a.disabled} aria-pressed={a.pressed === undefined ? undefined : !!a.pressed} onClick={a.onClick}>
+                    <Ui2Icon name={a.icon} size={18} />{a.label}
+                  </button>
+                );
+              })}
+              {user && (
+                <button type="button" className="ui2-hbtn ui2-hbtn-user" onClick={function(){ setUi2Menu(true); }} aria-haspopup="dialog">
+                  <Ui2Icon name={user.type === "contractor" ? "wrench" : "user"} size={18} />
+                  <span style={{ maxWidth: 140, overflow: "hidden", textOverflow: "ellipsis" }}>{user.name}</span>
+                  <Ui2Icon name="chevron" size={16} />
+                </button>
+              )}
+            </nav>
+            <button type="button" className="ui2-hbtn ui2-more" aria-label="Toutes les actions" aria-haspopup="dialog"
+              onClick={function(){ setUi2Menu(true); }} style={{ minWidth: 44, minHeight: 44, justifyContent: "center" }}>
+              <Ui2Icon name="more" size={26} stroke={2.4} />
+            </button>
+          </header>
+          {ui2Menu && (
+            <div className="ui2-sheet-bg" onClick={function(e){ if (e.target === e.currentTarget) setUi2Menu(false); }}>
+              <div className="ui2-sheet" role="dialog" aria-label="Actions">
+                {user && (
+                  <div className="ui2-sheet-who">
+                    <b>{user.name}</b>
+                    <span>{user.type === "contractor" ? "Sous-traitant" : (user.email || "")}</span>
+                  </div>
+                )}
+                {ui2Actions.map(function(a){
+                  return (
+                    <button key={a.k} type="button" className="ui2-sheet-item ui2-sheet-desk-only" disabled={!!a.disabled} title={a.title}
+                      onClick={function(){ setUi2Menu(false); a.onClick(); }}>
+                      <Ui2Icon name={a.icon} />{a.label}{a.pressed ? " (ouvert)" : ""}
+                    </button>
+                  );
+                })}
+                <div className="ui2-sheet-sep ui2-sheet-desk-only" />
+                {data.meta.ref && user && (
+                  <button type="button" className="ui2-sheet-item" onClick={function(){ setUi2Menu(false); setShowDocs(true); }}>
+                    <Ui2Icon name="folder" />Documents
+                  </button>
+                )}
+                <button type="button" className="ui2-sheet-item" onClick={function(){ ui2SetEnabled(false); }}>
+                  <Ui2Icon name="layout" />Revenir à l'interface classique
+                </button>
+                {user && (
+                  <button type="button" className="ui2-sheet-item is-danger" onClick={function(){ setUi2Menu(false); window.wgeSignOut(); }}>
+                    <Ui2Icon name="logout" />Déconnexion
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
       {/* App Header */}
+      {!UI2 && (
       <div id="no-print" style={{ background: GREEN, color: WHITE, padding: "10px 14px", display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
         <img src={LOGO_SRC} alt="We Green" style={{ height: 28, borderRadius: 4, flexShrink: 0 }} />
         <div style={{ flex: 1 }}>
@@ -12161,6 +13095,7 @@ function App() {
           )}
         </div>
       </div>
+      )}
 
       {showSearch && user && (user.type === "wge" || isWGEEmail(user.email)) && (
         <SearchRapports currentRef={data.meta.ref} onClose={function(){ setShowSearch(false); }} />
@@ -12170,6 +13105,17 @@ function App() {
       <HeaderSection data={data} setData={setData} onLoad={loadData} onPrefill={prefillFromChantier} prefillMsg={prefillMsg} loading={loading} />
 
       {/* Sheet selector */}
+      {UI2 && data.meta.ref && currentSheetId && (
+        <div className="ui2-sheetbar no-print">
+          <button type="button" aria-expanded={ui2SheetOpen} onClick={function(){ setUi2SheetOpen(function(v){ return !v; }); }}>
+            <Ui2Icon name="layers" size={18} />
+            <span>Feuille : <b>{currentSheetLabel || "sans nom"}</b></span>
+            <span style={{ display:"inline-flex", transform: ui2SheetOpen ? "rotate(180deg)" : "none" }}><Ui2Icon name="chevron" size={16} /></span>
+          </button>
+          <small>{ui2SheetOpen ? "" : "Changer de feuille ou en créer une"}</small>
+        </div>
+      )}
+      <div style={UI2 && data.meta.ref && currentSheetId && !ui2SheetOpen ? { display: "none" } : undefined}>
       <SheetSelector
         refChantier={data.meta.ref}
         currentId={currentSheetId}
@@ -12196,6 +13142,7 @@ function App() {
           });
         }}
       />
+      </div>
 
       {/* Tabs */}
       {(function(){
@@ -12224,6 +13171,42 @@ function App() {
             badge: (data.sav||[]).length > 0 ? (data.sav||[]).length + " inter." : null, nok: 0 });
           tabs.push({ id: "maintenance", emoji: "🔩", label: "Maintenance", color: GREEN, bg: GREEN_LIGHT,
             badge: (data.maintenanceVisites||[]).length > 0 ? (data.maintenanceVisites||[]).length + " visites" : null, nok: 0 });
+        }
+        if (UI2) {
+          var u2tab = { dc: ["sun", "var(--wg-dc)"], ac: ["plug", "var(--wg-ac)"], admin: ["folder", "var(--wg-green)"], sav: ["wrench", "var(--wg-green)"], maintenance: ["gauge", "var(--wg-green)"] };
+          var u2meta = {
+            // Pas de % sur DC/AC : le total de points n'est pas représentatif (sections photos, appareils variables).
+            admin: adminDocCount > 0 ? ui2Plural(adminDocCount, "doc", "docs") : null,
+            sav: (data.sav||[]).length > 0 ? ui2Plural((data.sav||[]).length, "inter.", "inter.") : null,
+            maintenance: (data.maintenanceVisites||[]).length > 0 ? ui2Plural((data.maintenanceVisites||[]).length, "visite", "visites") : null
+          };
+          return (
+            <div className="ui2-sticky no-print">
+              <div className={"ui2-status " + ui2Status.c}>
+                <span className="ui2-status-ref">{data.meta.ref || "Nouveau rapport"}{currentSheetLabel ? <span style={{ fontWeight: 400, color: "var(--wg-ink-3)" }}>{"  /  " + currentSheetLabel}</span> : null}</span>
+                <span className={"ui2-status-msg " + ui2Status.c} role="status" aria-live="polite"><Ui2Icon name={ui2Status.i} size={16} />{ui2Status.t}</span>
+                {ui2Status.btn === "save" && <button type="button" className="ui2-status-btn" onClick={ui2SaveNow} title="Forcer une sauvegarde immédiate">Enregistrer</button>}
+                {ui2Status.btn === "retry" && <button type="button" className="ui2-status-btn" onClick={ui2Status.test ? ui2RetrySave : ui2SaveNow}>Réessayer</button>}
+                {ui2Status.test && <button type="button" className="ui2-status-btn" onClick={ui2TestSupabase}>Tester</button>}
+              </div>
+              <div className="ui2-tabs" role="tablist" aria-label="Étapes du rapport">
+                {tabs.map(function(t){
+                  var isActive = activeTab === t.id;
+                  var ic = u2tab[t.id] || ["layers", "var(--wg-green)"];
+                  return (
+                    <button key={t.id} type="button" role="tab" aria-selected={isActive} className="ui2-tab"
+                      style={{ "--tc": ic[1] }} onClick={function(){ setActiveTab(t.id); }}>
+                      <span className="ui2-tab-top"><Ui2Icon name={ic[0]} size={18} />{t.label}{t.locked && <Ui2Icon name="lock" size={14} />}</span>
+                      <span className="ui2-tab-meta">
+                        {u2meta[t.id] && <span>{u2meta[t.id]}</span>}
+                        {t.nok > 0 && <span className="ui2-nok">{t.nok} NOK</span>}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
         }
         return (
           <div id="no-print" style={{ display:"flex", background:WHITE, borderBottom:"2px solid #e8e8e4",
@@ -12255,7 +13238,13 @@ function App() {
       })()}
 
       {/* Tab content */}
-      <div style={{ maxWidth: 800, margin: "0 auto", padding: "14px" }}>
+      <div className={UI2 ? "ui2-layout" + (activeTab === "dc" || activeTab === "ac" ? "" : " is-single") : undefined} style={UI2 ? undefined : { maxWidth: 800, margin: "0 auto", padding: "14px" }}>
+        {UI2 && (
+          <aside className="ui2-aside no-print">
+            {activeTab === "dc" && <Ui2SectionNav title="DC" items={ui2DcNavItems(data)} />}
+            {activeTab === "ac" && <Ui2SectionNav title="AC" items={ui2AcNavItems(data)} />}
+          </aside>
+        )}
         <div style={{ display: activeTab==="sav" ? "block" : "none" }}>
           <SAVTab data={data} setData={setData} />
         </div>
@@ -12284,13 +13273,14 @@ function App() {
       </div>
 
       {/* ── Photos générales du chantier ── */}
-      <div style={{ maxWidth: 800, margin: "0 auto", padding: "0 14px 24px" }}>
+      <div className={UI2 ? "ui2-layout is-foot" + (activeTab === "dc" || activeTab === "ac" ? "" : " is-single") : undefined} style={UI2 ? undefined : { maxWidth: 800, margin: "0 auto", padding: "0 14px 24px" }}>
+        {UI2 && <div className="ui2-aside" />}
         <div style={{ background: WHITE, border: "1px solid " + BORDER, borderRadius: 10, overflow: "hidden" }}>
-          <div style={{ background: "#f8f4ff", borderBottom: "1px solid #e0d5f5", padding: "10px 14px",
-            display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 18 }}>🏗️</span>
+          <div style={{ background: UI2 ? "var(--wg-surface)" : "#f8f4ff", borderBottom: "1px solid " + (UI2 ? "var(--wg-line-2)" : "#e0d5f5"), padding: UI2 ? "12px 14px" : "10px 14px",
+            display: "flex", alignItems: "center", gap: UI2 ? 10 : 8 }}>
+            {UI2 ? <span style={{ color: "var(--wg-green)", display: "inline-flex" }}><Ui2Icon name="layers" /></span> : <span style={{ fontSize: 18 }}>🏗️</span>}
             <div>
-              <div style={{ fontWeight: 700, fontSize: 13, color: "#6c3483" }}>Photos générales du chantier</div>
+              <div style={{ fontWeight: 700, fontSize: UI2 ? 16 : 13, color: UI2 ? "var(--wg-ink)" : "#6c3483" }}>Photos générales du chantier</div>
               <div style={{ fontSize: 11, color: MUTED, marginTop: 1 }}>
                 Livraisons de matériel, état général, photos diverses non rattachées à une section DC ou AC
               </div>
@@ -12509,6 +13499,10 @@ function RapportDocsPanel({ refChantier, sheetId, sheetLabel, user, isContractor
       <div onDragOver={function(e){ e.preventDefault(); setDrag(true); }} onDragLeave={function(e){ if (e.currentTarget === e.target) setDrag(false); }}
         onDrop={function(e){ e.preventDefault(); setDrag(false); if (e.dataTransfer && e.dataTransfer.files.length) addFiles(e.dataTransfer.files); }}
         style={{ position: "fixed", top: 0, right: 0, bottom: 0, width: "min(520px, 100vw)", background: WHITE, zIndex: 9990, display: "flex", flexDirection: "column", boxShadow: "-4px 0 24px rgba(0,0,0,0.15)", outline: drag ? "2px dashed " + GREEN : "none", outlineOffset: -6 }}>
+        {UI2 ? <Ui2PanelHead icon="folder" title={"Documents · " + refChantier} sub="Toutes les feuilles du chantier, le briefing et Odoo" onClose={onClose}>
+          <button type="button" className="ui2-phead-btn" onClick={function(){ if (inputRef.current) inputRef.current.click(); }}><Ui2Icon name="plus" size={16} stroke={2.4} />Ajouter</button>
+          <input ref={inputRef} type="file" multiple style={{ display: "none" }} onChange={function(e){ addFiles(e.target.files); e.target.value = ""; }} />
+        </Ui2PanelHead> : (
         <div style={{ background: GREEN, color: WHITE, padding: "12px 16px", display: "flex", alignItems: "center", gap: 10 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 700, fontSize: 15 }}>📁 Documents · {refChantier}</div>
@@ -12518,6 +13512,7 @@ function RapportDocsPanel({ refChantier, sheetId, sheetLabel, user, isContractor
           <button onClick={onClose} aria-label="Fermer" style={{ background: "none", border: "none", color: WHITE, fontSize: 18, cursor: "pointer", minHeight: 0, padding: "0 4px" }}>✕</button>
           <input ref={inputRef} type="file" multiple style={{ display: "none" }} onChange={function(e){ addFiles(e.target.files); e.target.value = ""; }} />
         </div>
+        )}
         <div style={{ flex: 1, overflowY: "auto", overflowX: "hidden", padding: 14 }}>
           {queue.length > 0 && (
             <div style={{ display: "grid", gap: 6, marginBottom: 12 }}>
@@ -12615,6 +13610,10 @@ function WCRouter() {
     window.addEventListener("wge-entity-switch", onSwitch);
     return function(){ window.removeEventListener("wge-entity-switch", onSwitch); };
   }, []);
+  React.useEffect(function(){
+    // Interface v2 : jamais appliquée à We Cover
+    try { document.documentElement.classList.toggle("ui2", !!window.WGE_UI2 && entity !== "wcover"); } catch(e) {}
+  }, [entity]);
   return entity === "wcover" ? <WCApp/> : <App/>;
 }
 
