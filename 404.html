@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Rapport de chantier · We Green</title>
+<script>
+  // Redirection permanente vers la nouvelle adresse, en gardant ?ref=...&task=... et #...
+  (function () {
+    var base = "https://we-green.github.io/Rapport-de-chantier/";
+    var rest = location.pathname.replace(/^\/rapport-de-chantier-sav-maintenance\/?/i, "");
+    location.replace(base + rest + location.search + location.hash);
+  })();
+</script>
+<style>
+  body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#f5f7f4;color:#1f2a1f}
+  .card{max-width:420px;padding:32px;text-align:center}
+  a{color:#2e7d32;font-weight:600}
+</style>
+</head>
+<body>
+  <div class="card">
+    <p>Rapport de chantier a déménagé.</p>
+    <p><a id="go" href="https://we-green.github.io/Rapport-de-chantier/">Ouvrir la nouvelle adresse</a></p>
+  </div>
+  <script>document.getElementById("go").href = "https://we-green.github.io/Rapport-de-chantier/" + location.search + location.hash;</script>
+</body>
+</html>
