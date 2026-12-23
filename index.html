@@ -387,6 +387,10 @@ html.ui2 .ui2-seg button[aria-pressed="true"].is-wait { background: var(--wg-wai
 
 <div id="wge-login" style="display:none; min-height:100vh; align-items:center; justify-content:center; background:#f4f4f0; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
   <div style="background:#fff; border-radius:16px; padding:32px 40px; box-shadow:0 4px 32px rgba(0,0,0,0.10); display:flex; flex-direction:column; align-items:center; gap:0; max-width:380px; width:92%; box-sizing:border-box;">
+    <div class="wge-lang-toggle" role="group" aria-label="Language" style="display:flex; border:1px solid #1B6B3A; border-radius:999px; overflow:hidden; margin-bottom:14px;">
+      <button type="button" data-lang="fr" onclick="wgeSetLang('fr')" style="border:none; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; padding:8px 18px; min-height:36px; background:#1B6B3A; color:#fff;">Français</button>
+      <button type="button" data-lang="en" onclick="wgeSetLang('en')" style="border:none; cursor:pointer; font-family:inherit; font-size:13px; font-weight:600; padding:8px 18px; min-height:36px; background:transparent; color:#1B6B3A;">English</button>
+    </div>
     <div style="font-size:40px; margin-bottom:10px">🌿</div>
     <div style="font-weight:700; font-size:18px; color:#1B6B3A; margin-bottom:2px">We Green Energy</div>
     <div style="font-weight:600; font-size:14px; color:#1a1a1a; margin-bottom:18px">Rapport de Chantier</div>
@@ -601,6 +605,267 @@ document.addEventListener('click', function(e) {
     }
   } catch(e) {}
   showLogin();
+})();
+</script>
+<script>
+/* i18n FR/EN : traducteur d'interface (le français reste la langue source) */
+(function(){
+  var LANG = "fr";
+  try { LANG = localStorage.getItem("wge_lang") === "en" ? "en" : "fr"; } catch(e) {}
+  window.WGE_LANG = LANG;
+  window.wgeSetLang = function(l){
+    try { localStorage.setItem("wge_lang", l === "en" ? "en" : "fr"); } catch(e) {}
+    location.reload();
+  };
+  function paintToggle(){
+    document.querySelectorAll(".wge-lang-toggle").forEach(function(el){
+      el.querySelectorAll("button").forEach(function(b){
+        var on = b.getAttribute("data-lang") === LANG;
+        b.style.background = on ? "#1B6B3A" : "transparent"; b.style.color = on ? "#fff" : "#1B6B3A";
+      });
+    });
+  }
+  document.addEventListener("DOMContentLoaded", paintToggle);
+  if (LANG !== "en") return;
+  document.documentElement.lang = "en";
+var D = {
+"Aucun briefing trouvé":"No briefing found","Référence :":"Reference:","Données du briefing · modifications uniquement dans l'app Briefing de Chantier":"Briefing data · edit only in the Site Briefing app","Langue":"Language",
+"Structures de montage":"Mounting structures","Placement des PV":"PV placement","Clôture chantier DC":"DC site closure","Clôture chantier AC":"AC site closure","Câblage DC, Tubage & Chemin de câbles":"DC wiring, conduits & cable trays",
+"Aucune feuille · créez-en une avec le bouton ci-dessus.":"No sheet · create one with the button above.","Pré-chantier":"Pre-work","Tableau électrique":"Electrical board","Résumé :":"Summary:",
+/* Login */
+"Rapport de Chantier":"Site Report","Équipe WGE":"WGE team","Sous-traitant":"Subcontractor","Client":"Client",
+"Connectez-vous avec votre compte":"Sign in with your account","ou":"or","Chargement…":"Loading…",
+"Identifiez-vous pour accéder au chantier":"Sign in to access the site","Nom / Société":"Name / Company","Sélectionner":"Select",
+"Autre · saisir le nom":"Other · enter name","Code d'accès":"Access code","Accéder":"Enter",
+"Réservé à l'équipe, aux partenaires et aux clients We Green":"Reserved for the We Green team, partners and clients",
+"Accédez à votre dossier":"Access your file","Identifiant":"Username","Mot de passe":"Password","Accéder à mon dossier":"Open my file",
+"Votre nom ou société…":"Your name or company…","Code fourni par We Green":"Code provided by We Green",
+"ex : dupont ou dupont-jean":"e.g. dupont or dupont-jean","Identique à votre identifiant":"Same as your username",
+"⚠ Veuillez sélectionner ou saisir un nom.":"⚠ Please select or enter a name.","⚠ Veuillez entrer le code d'accès.":"⚠ Please enter the access code.",
+"⛔ Code d'accès incorrect.":"⛔ Incorrect access code.","Veuillez saisir votre identifiant.":"Please enter your username.",
+"Veuillez saisir votre mot de passe.":"Please enter your password.","Identifiant et mot de passe doivent être identiques.":"Username and password must be identical.",
+"Déconnexion":"Sign out","Se déconnecter":"Sign out","Revenir à l'interface classique":"Back to classic interface",
+/* Header */
+"Historique":"History","Rechercher":"Search","Fiche chantier":"Site sheet","Avancement":"Progress","Imprimer":"Print","AS-Built":"As-built","Documents":"Documents",
+"Identification du chantier":"Site identification","Replier":"Collapse","Modifier":"Edit","Référence chantier":"Site reference","Adresse":"Address","Adresse chantier":"Site address",
+"Project Manager":"Project Manager","Nom du client":"Client name","Adresse du chantier":"Site address",
+"Rapports de chantier":"Site reports","Nouvelle feuille":"New sheet","Aucune feuille":"No sheet","créez-en une avec le bouton ci-dessus.":"create one with the button above.",
+"Rechercher un rapport (Ctrl+K / ⌘K)":"Search a report (Ctrl+K / ⌘K)","Rechercher un rapport":"Search a report",
+"Contact, adresse, tâche ou référence":"Contact, address, task or reference","Ouvrir la page de travail AS-Built (photos, PDFs, impression)":"Open the as-built workspace (photos, PDFs, print)",
+"Ouvrez ou créez une feuille pour accéder à l'historique":"Open or create a sheet to access the history",
+"Changer de feuille ou en créer une":"Switch sheet or create one","Sélectionner une feuille":"Select a sheet","Toutes les feuilles":"All sheets",
+"Aucune feuille ouverte · journal global seulement":"No sheet open · global log only",
+/* Tabs / progress */
+"Admin":"Admin","items vérifiés":"items checked","Rappel des règles":"Rules reminder","Attendu dans cette zone":"Expected in this area",
+"Parcourir":"Browse","Drop ici":"Drop here","coller":"paste","Photo":"Photo","Galerie":"Gallery","Photos":"Photos","Filmer une vidéo":"Record a video",
+"Ajouter":"Add","Ajouter des photos":"Add photos","Supprimer":"Delete","Fermer":"Close","Annuler":"Cancel","Enregistrer":"Save","Sauvegarder":"Save","Réessayer":"Retry",
+"Retour":"Back","Oui":"Yes","Non":"No","OUI":"YES","NON":"NO","N/A":"N/A","NOK":"NOK","OK":"OK","Créer":"Create","Sauver":"Save","Tester":"Test","Voir":"View","Tout voir":"See all",
+"Modifier ▾":"Edit ▾","À jour":"Up to date","Libre":"Free","Total":"Total","Nom":"Name","Statut":"Status","Date":"Date","Email":"Email","Téléphone":"Phone",
+/* DC */
+"Structures de montage":"Mounting structures","Vue générale des structures sans panneaux":"General view of the structures without panels",
+"Détails crochets & rails (espacement, vis, planitude)":"Hook & rail details (spacing, screws, flatness)","Photos structures":"Structure photos",
+"Câblage DC, Tubage & Chemin de câbles":"DC wiring, conduits & cable trays","Câblage DC sous les panneaux (colsonnage)":"DC wiring under the panels (cable ties)",
+"Chemin de câbles · tubage · entrée maison":"Cable tray · conduit · entry into the house","Arrivée des câbles DC (onduleur / local technique)":"DC cables arrival (inverter / technical room)",
+"Photos câblage DC":"DC wiring photos","Placement des PV":"PV placement","Nombre de PV posés":"Number of PV installed",
+"Vue générale toiture terminée (panneaux posés)":"General view of finished roof (panels installed)","Vue drone (si disponible)":"Drone view (if available)",
+"Strings":"Strings","Strings conformes au schéma unifilaire":"Strings match the single-line diagram","Couleurs câbles respectées (Rouge +, Noir −)":"Cable colours respected (Red +, Black −)",
+"Nombre de strings":"Number of strings","Schéma unifilaire conforme ?":"Single-line diagram compliant?","Photos par string":"Photos per string",
+"Importer les strings du Briefing":"Import strings from the Briefing","Indiquez le nombre de strings ci-dessus pour afficher les zones photos par string":"Enter the number of strings above to display the photo areas per string",
+"Schéma global":"Overall diagram","Schéma global des strings (vue d'ensemble)":"Overall string diagram (overview)",
+"Clôture chantier DC":"DC site closure","Tout le matériel et outils récupérés (rien laissé sur le chantier)":"All equipment and tools collected (nothing left on site)",
+"Nettoyage effectué · aucun déchet laissé (rails, câbles, colsons, cartons, plastiques, cigarettes)":"Cleaning done · no waste left (rails, cables, cable ties, cardboard, plastics, cigarettes)",
+"Client informé / site rendu propre":"Client informed / site left clean","Clôture de journée":"End of day","Clôturer la journée":"Close the day",
+"À compléter":"To complete","en fin de journée":"at the end of the day","votre clôture sera visible dans la feuille d'avancement.":"your closure will be visible in the progress sheet.",
+"Aucune journée clôturée pour l'instant":"No day closed yet","Observations & Remarques DC":"DC observations & remarks","Observations DC…":"DC observations…",
+"Clôturer le chantier DC et verrouiller la page":"Close the DC site and lock the page","À faire une fois le chantier DC terminé et validé":"To be done once the DC work is finished and validated",
+"Clôturer le chantier AC et verrouiller la page":"Close the AC site and lock the page","À faire une fois le chantier AC terminé et validé":"To be done once the AC work is finished and validated",
+"Ex: Jinko 415Wc":"E.g. Jinko 415Wc","Ex: Trina 450Wc":"E.g. Trina 450Wc","ex: 24":"e.g. 24","ex: 3":"e.g. 3",
+"Bonnes clames de milieu et de fin utilisées":"Correct mid and end clamps used","Chaque MC4 bien serré et verrouillé":"Every MC4 tightened and locked",
+"Câble de terre tiré":"Earth cable pulled","Câbles DC":"DC cables","Câbles colsonnés sous les rails · aucun contact crochet/tuile":"Cables tied under the rails · no contact with hook/tile",
+"Forage effectué de l'extérieur vers l'intérieur":"Drilling done from outside to inside","Personne n'a marché sur les PV":"Nobody walked on the PV panels",
+"PV non griffés lors de la manipulation":"PV panels not scratched during handling","Aucun câble enroulé autour des rails":"No cable wrapped around the rails",
+"Aucun câble ne pend sous les PV":"No cable hanging under the PV","Aucun contact câble-toiture ou câble-crochet":"No cable-roof or cable-hook contact",
+"Clames de milieu non utilisées comme clames de fin":"Mid clamps not used as end clamps","Strings OK · toutes les mesures DC sont conformes":"Strings OK · all DC measurements are compliant",
+"Strings identifiés et numérotés":"Strings identified and numbered","Strings numérotés conformément au schéma unifilaire":"Strings numbered as per the single-line diagram",
+"Strings vérifiés avec le gestionnaire de projet":"Strings checked with the project manager","Strings mesurés":"Strings measured",
+/* AC */
+"Pré-chantier":"Pre-work","Photos à inclure :":"Photos to include:","Vue générale de l'installation":"General view of the installation","TGBT avant travaux":"Main switchboard before work",
+"Numéro de série du compteur réseau":"Grid meter serial number","Photos pré-chantier":"Pre-work photos","Installation électrique":"Electrical installation",
+"Onduleur / Batterie / Borne de recharge":"Inverter / Battery / EV charger","Pour chaque appareil : sélectionner le type, saisir le modèle et ajouter la fiche signalétique":"For each device: select the type, enter the model and add the nameplate",
+"Onduleur":"Inverter","Batterie":"Battery","Borne de recharge":"EV charger","Fiche signalétique":"Nameplate","Fiche signalétique · Onduleur":"Nameplate · Inverter",
+"Ajouter un onduleur / batterie / borne":"Add an inverter / battery / charger","Ajouter un onduleur / batterie / borne ":"Add an inverter / battery / charger",
+"Tableau(x) électriques":"Electrical switchboard(s)","Pour chaque tableau : inclure une photo":"For each board: include a photo","sans couvercle":"cover off","+ n° série compteur vert":"+ green meter serial no.",
+"Tableau Divisionnaire (TD)":"Sub-distribution board (TD)","Tableau de découplage":"Decoupling board","Ajouter un TGBT / TD / Tableau de découplage":"Add a main board / TD / decoupling board",
+"Mise à la terre":"Earthing","Photo de la mesure de terre":"Earth measurement photo","Après-chantier":"Post-work","Tubages & câblage (état final)":"Conduits & wiring (final state)",
+"TGBT après modifications":"Main switchboard after modifications","Configuration":"Configuration","Configuration du système":"System configuration","Création de la centrale":"Plant creation",
+"Connexion de l'onduleur à internet":"Inverter internet connection","Inviter le client sur la plateforme":"Invite the client to the platform","Expliquer au client l'usage de la plateforme":"Explain the platform to the client",
+"Photos configuration":"Configuration photos","Schéma Unifilaire":"Single-line diagram","Schéma unifilaire":"Single-line diagram","Schéma de position":"Position diagram",
+"Le schéma de position doit faire apparaître :":"The position diagram must show:","TGBT client":"Client main switchboard","Tableau We Green":"We Green board","Onduleur / Borne / NRG Kick / Batterie":"Inverter / Charger / NRG Kick / Battery",
+"Compteur réseau":"Grid meter","Terre":"Earth","Nommer les pièces":"Name the rooms","Photos schéma unifilaire":"Single-line diagram photos","Clôture de chantier":"Site closure",
+"Vérifier le bon fonctionnement de l'onduleur / borne / NRG Kick":"Check that the inverter / charger / NRG Kick works properly","Nettoyer la zone de travail et enlever tous les déchets":"Clean the work area and remove all waste",
+"Fermer et sécuriser tous les accès laissés ouverts":"Close and secure all accesses left open","Photos générales du chantier":"General site photos",
+"Livraisons de matériel, état général, photos diverses non rattachées à une section DC ou AC":"Material deliveries, general condition, miscellaneous photos not linked to a DC or AC section","Photos générales":"General photos",
+"Pré-chantier · Compteur":"Pre-work · Meter","Pré-chantier · TGBT":"Pre-work · Main board","Pré-chantier · Vue générale":"Pre-work · General view","Post-chantier · TGBT":"Post-work · Main board","Post-chantier · Tubages":"Post-work · Conduits",
+"Câblage AC":"AC wiring","Câble AC correctement tubé / chemin de câble":"AC cable correctly conduited / on cable tray","Disjoncteur AC de protection posé":"AC protection breaker installed",
+"Disjoncteur dédié PV installé dans le tableau":"Dedicated PV breaker installed in the board","Disjoncteur dédié posé":"Dedicated breaker installed","Différentiel vérifié":"RCD checked",
+"Parafoudre posé si requis":"Surge arrester installed if required","Parafoudre installé":"Surge arrester installed","Mise à la terre effectuée":"Earthing done","Connexions AC effectuées":"AC connections made",
+"Paramétrage onduleur effectué":"Inverter configured","Paramétrage batterie effectué":"Battery configured","Paramétrage borne effectué":"Charger configured","Affichage / monitoring fonctionnel":"Display / monitoring working",
+"Monitoring / affichage fonctionnel":"Monitoring / display working","Monitoring / app borne fonctionnelle":"Monitoring / charger app working","Test de production réalisé":"Production test done",
+"Test de charge / décharge vérifié":"Charge / discharge test checked","Mise mise en service":"Commissioning","Mise en service":"Commissioning","Heure de mise en service":"Commissioning time",
+"Puissance relevée au démarrage":"Power measured at start-up","Client informé du fonctionnement":"Client informed about operation","Schéma électrique à jour / conforme":"Electrical diagram up to date / compliant",
+"Schéma électrique client":"Client electrical diagram","Schéma électrique":"Electrical diagram","Mesure de terre":"Earth measurement","Mesure de terre conforme":"Earth measurement compliant",
+"Remarques AC":"AC remarks","Remarques DC":"DC remarks","Remarques":"Remarks","Remarques générales":"General remarks","Remarque sur la mise à la terre…":"Remark on earthing…",
+"Connexion internet établie":"Internet connection established","Connexion électrique effectuée":"Electrical connection made","Mise à jour firmware effectuée":"Firmware update done","Redémarrage complet attesté":"Full restart confirmed",
+"Marque & modèle":"Brand & model","Modèle / Type":"Model / Type","Modèle / Type 2":"Model / Type 2","Modèle / référence…":"Model / reference…","Emplacement / nom…":"Location / name…","Emplacement / repère":"Location / mark",
+"Numéro de série":"Serial number","N° de série":"Serial no.","Informations techniques":"Technical information","Photos AC":"AC photos","Photos DC":"DC photos",
+"Ex: BYD HVM 11.0":"E.g. BYD HVM 11.0","Ex: Deye SUN-8K":"E.g. Deye SUN-8K","Ex: Wallbox Pulsar":"E.g. Wallbox Pulsar","ex: Fronius":"e.g. Fronius","ex: Primo 8.0":"e.g. Primo 8.0","ex: SolarEdge":"e.g. SolarEdge",
+"ex: Home Hub":"e.g. Home Hub","ex: Compteur digital":"e.g. Digital meter","Ex: E027, Grid fault…":"E.g. E027, Grid fault…",
+/* Notify / WhatsApp block */
+"Notifier":"Notify","fin de l'étape SAV":"end of SAV stage","fin de l'étape DC":"end of DC stage","fin de l'étape AC":"end of AC stage","fin de l'étape Maintenance":"end of Maintenance stage",
+"Aperçu du message":"Message preview","Copier":"Copy","Copier le message":"Copy message","Copier le message pour le coller où vous voulez":"Copy the message to paste it wherever you want","Groupe WGE":"WGE group",
+"Numéro PM non renseigné dans le Briefing de Chantier":"PM number not filled in the Site Briefing","Journée clôturée":"Day closed","Fin de journée et d'étape":"End of day and stage",
+"Fin de l'étape AC":"End of AC stage","Fin de l'étape DC":"End of DC stage","Sélectionnez un Project Manager pour activer l'envoi direct":"Select a Project Manager to enable direct sending",
+"Chargement numéro PM…":"Loading PM number…","Numéro non renseigné pour":"Number not filled in for","Tel PM":"PM phone",
+"À faire chaque soir : la clôture apparaît dans la feuille d'avancement du PM.":"To do every evening: the closure appears in the PM's progress sheet.",
+/* SAV / Maintenance */
+"Aucune intervention SAV":"No SAV intervention","Cliquez sur le bouton ci-dessous pour enregistrer une intervention":"Click the button below to record an intervention",
+"Nouvelle intervention SAV":"New SAV intervention","Intervention":"Intervention","Aucune visite de maintenance":"No maintenance visit","Créez la première visite avec le bouton ci-dessous":"Create the first visit with the button below",
+"Nouvelle visite de maintenance":"New maintenance visit","Visite":"Visit","Intervenant":"Technician","Intervenant inconnu":"Unknown technician","Nom de l'intervenant":"Technician name","Chef d'équipe / intervenant":"Team leader / technician",
+"Type de problème":"Problem type","Description du problème":"Problem description","Décrire le problème observé…":"Describe the observed problem…","Actions effectuées":"Actions taken",
+"Décrire les actions réalisées pour résoudre le problème…":"Describe the actions taken to solve the problem…","Actions déjà tentées…":"Actions already tried…","Durée d'intervention":"Intervention duration",
+"Choisir la durée":"Choose duration","Pièces remplacées":"Replaced parts","Photos avant intervention":"Photos before intervention","Photos après intervention":"Photos after intervention",
+"Photos erreur / LEDs":"Error / LED photos","Erreur / LEDs":"Error / LEDs","Description LED Bleu":"Blue LED description","Description LED Rouge":"Red LED description","Rapport d'erreur":"Error report",
+"Comportement anormal observé…":"Abnormal behaviour observed…","État de l'onduleur":"Inverter status","Onduleurs en erreur":"Inverters in error","En attente":"Pending","En attente de pièce":"Waiting for part","En cours":"In progress",
+"Résolus":"Resolved","Escaladé WGE":"Escalated to WGE","Transmis au service technique":"Passed to the technical department","Observations générales de la visite":"General observations of the visit","Observations libres…":"Free observations…",
+"Supprimer l'intervention":"Delete the intervention","Supprimer cette intervention ?":"Delete this intervention?","Supprimer cette visite ?":"Delete this visit?","Supprimer cette visite":"Delete this visit","Supprimer la visite":"Delete the visit",
+"Exporter cette intervention en PDF pour le client":"Export this intervention as a PDF for the client","Dictée vocale":"Voice dictation","Dicter la liste à l'oral":"Dictate the list aloud",
+"Démarrer l'enregistrement":"Start recording","Arrêter l'enregistrement":"Stop recording","Annuler la dictée":"Cancel dictation","Appuyez sur le micro pour enregistrer":"Press the microphone to record",
+"Transcription en cours…":"Transcribing…","Refaire la note vocale":"Redo the voice note","note vocale":"voice note","Voir la transcription complète":"See full transcript","Masquer la transcription complète":"Hide full transcript","Masquer":"Hide",
+"Matériel manquant":"Missing material","Ajoutez les articles à la main ou dictez-les.":"Add the items by hand or dictate them.","Aucun matériel détecté dans la dictée.":"No material detected in the dictation.",
+"Liste figée : seules les cases « apporté » peuvent être modifiées.":"List locked: only the “brought” boxes can be changed.",
+"Impossible d'accéder au micro :":"Cannot access the microphone:","Transcription indisponible :":"Transcription unavailable:",
+/* Admin / docs */
+"Statut RGIE":"RGIE status","Conforme":"Compliant","Non conforme":"Non-compliant","En attente ":"Pending","Rapport de conformité RGIE":"RGIE compliance report",
+"Glissez-déposez ou cliquez « Ajouter »":"Drag and drop or click “Add”","Dossiers AS-Built":"As-built files","Documents GRD":"Grid operator documents","Rapport de stabilité":"Stability report","Fiches techniques":"Technical datasheets",
+"Schéma unifilaire et/ou de position (+ facteurs d'influence)":"Single-line and/or position diagram (+ influence factors)","Ajouter un type de document libre":"Add a free document type",
+"Notes administratives générales":"General administrative notes","Remarques générales, points administratifs en suspens, contacts GRD, dossier UREC…":"General remarks, pending administrative points, grid operator contacts, UREC file…",
+"Documents administratifs":"Administrative documents","Ajouter une section":"Add a section","Nom de la section :":"Section name:","Nom de la section":"Section name","Nouvelle section":"New section",
+"Renommer cette section":"Rename this section","Renommer":"Rename","Supprimer cette section":"Delete this section","Supprimer cette section ?":"Delete this section?","Supprimer ce document ?":"Delete this document?",
+"Supprimer cette photo":"Delete this photo","Supprimer cette photo ?":"Delete this photo?","Déposez vos fichiers ici":"Drop your files here","ou glissez-les ici, ou collez avec Ctrl+V":"or drag them here, or paste with Ctrl+V",
+"Cliquer puis Ctrl+V pour coller":"Click then Ctrl+V to paste","Ctrl+V pour coller":"Ctrl+V to paste","Uploadé par":"Uploaded by","Ouvrir le PDF":"Open the PDF","Télécharger":"Download","Choisir un PDF":"Choose a PDF","Format PDF requis":"PDF format required",
+"Note sur ce document…":"Note on this document…","Note du Project Manager":"Project Manager note","Note PM":"PM note","Note visible par le client":"Note visible to the client","Note masquée au client":"Note hidden from the client",
+/* Photo viewer / annotator */
+"Annoter / dessiner / écrire":"Annotate / draw / write","Texte":"Text","Gomme":"Eraser","Droit":"Straight","Rect":"Rect","Bleu":"Blue","Rouge":"Red","Vert OK":"Green OK","Couleur":"Colour","Taille :":"Size:",
+"Tapez le texte…":"Type the text…","Zoom +":"Zoom +","Zoom −":"Zoom −","Cliquer sur l'image pour zoomer":"Click the image to zoom","Cliquer pour dézoomer":"Click to zoom out","Pincer pour zoomer":"Pinch to zoom",
+"Fermer la photo":"Close photo","Photo supprimée":"Photo deleted","Photo ajoutée":"Photo added","Photo conservée en haute définition":"Photo kept in high definition","Traitement des photos en cours…":"Processing photos…",
+"Glisser pour réordonner ou déplacer vers une autre section":"Drag to reorder or move to another section","Déplacer vers…":"Move to…","Déposer ici":"Drop here","Déposez pour ajouter":"Drop to add",
+"Voir toutes les photos de cette section":"See all photos of this section","Aucune photo dans cet onglet.":"No photo in this tab.","Aucune photo enregistrée pour le moment.":"No photo saved yet.",
+/* Save / status */
+"Sauvegarde":"Saving","Sauvegarde…":"Saving…","Sauvegardé":"Saved","Non sauvegardé":"Not saved","Sauvegarde locale":"Saved locally","Erreur":"Error","Copié!":"Copied!","Lien copié !":"Link copied!","Lien client copié !":"Client link copied!",
+"Échec de l'enregistrement":"Save failed","Enregistré à":"Saved at","Modifications non enregistrées":"Unsaved changes","Des modifications sont en cours de sauvegarde. Voulez-vous vraiment quitter ?":"Changes are being saved. Do you really want to leave?",
+"Restez sur la page avec du réseau : nouvelle tentative automatique.":"Stay on the page with a network connection: automatic retry.","Erreur de chargement.":"Loading error.","Impossible de charger les feuilles.":"Unable to load the sheets.",
+"Saisissez une référence chantier pour activer la sauvegarde automatique":"Enter a site reference to enable automatic saving","Forcer une sauvegarde immédiate":"Force an immediate save","Créer une sauvegarde de l'état actuel":"Create a backup of the current state",
+"Historique des versions":"Version history","Versions sauvegardées":"Saved versions","Dernière version":"Latest version","Aucune version disponible":"No version available","Restaurer":"Restore","Journal d'activité":"Activity log","Journal":"Log",
+"Aucune activité enregistrée pour cette référence.":"No activity recorded for this reference.","Aucune entrée dans le journal":"No log entry","Toutes les actions":"All actions","Filtrer…":"Filter…",
+/* Search */
+"Essayez avec le nom du contact, une partie de l'adresse ou le nom de la tâche.":"Try the contact name, part of the address or the task name.","Aucun rapport trouvé":"No report found","Limiter à l'entité du rapport ouvert":"Limit to the open report's entity",
+"Chercher aussi dans les autres entités":"Also search in other entities","Toutes les entités":"All entities","Toutes les feuilles du chantier, le briefing et Odoo":"All site sheets, the briefing and Odoo",
+/* Progress sheet */
+"Suivi d'avancement":"Progress tracking","Avancement par jour":"Progress by day","Par jour":"By day","Voir l'avancement par jour / par intervenant":"See progress by day / by technician","Rien pour ce jour.":"Nothing for this day.","Aujourd'hui":"Today",
+"Date de la journée":"Date of the day","Avancement du chantier, points en suspens, remarques particulières…":"Site progress, pending points, special remarks…","Avancement global de la journée, points en suspens, remarques particulières…":"Overall progress of the day, pending points, special remarks…",
+"ce qui a été fait, ce qui reste, point bloquant…":"what was done, what remains, blocking point…","Points en suspens, particularités, demandes client, matériel manquant, points à signaler en réunion…":"Pending points, specifics, client requests, missing material, points to raise in meeting…",
+"Remarques générales, points d'attention, travaux à prévoir…":"General remarks, points of attention, work to plan…","Responsable":"Responsible","Nom / Initiales du responsable":"Name / Initials of the person in charge",
+/* Misc */
+"Chantier":"Site","Type de chantier":"Site type","Toiture":"Roof","Toiture plate":"Flat roof","Toiture en pente":"Pitched roof","Tuiles réserve":"Spare tiles","Panneaux":"Panels","Orientation":"Orientation",
+"Informations techniques vides":"Technical information empty","Infos chantier":"Site info","Logistique":"Logistics","Accès toiture":"Roof access","Engins":"Equipment","Parking":"Parking","Bac acier":"Steel deck","Panneaux sandwich":"Sandwich panels",
+"Date chantier":"Site date","Date de début":"Start date","Fin prévue":"Planned end","Tâche Odoo":"Odoo task","Nom de la tâche":"Task name","Nom de la feuille…":"Sheet name…","Sans titre":"Untitled","sans nom":"unnamed",
+"Aucun commentaire.":"No comments.","Commentaires":"Comments","Aucune remarque.":"No remarks.","Sommaire":"Contents","Table des matières":"Table of contents","Étapes du rapport":"Report steps","Annexes photographiques":"Photo appendices",
+"Envoyer au client":"Send to the client","Lien client":"Client link","Copier le lien":"Copy link","Vue client":"Client view","Mode édition":"Edit mode","Consultation":"View only","lecture seule":"read only",
+"Les modifications sont désactivées sur cette page":"Editing is disabled on this page","Imprimer / PDF":"Print / PDF","Enregistrer / Imprimer PDF":"Save / Print PDF","Imprimer PDF":"Print PDF","Aperçu / PDF":"Preview / PDF",
+"Veuillez autoriser les popups pour générer le PDF.":"Please allow popups to generate the PDF.","Veuillez autoriser les popups pour générer le PDF AS-Built.":"Please allow popups to generate the as-built PDF.",
+"Verrouiller ce texte":"Lock this text","Déverrouiller":"Unlock","DC verrouillé":"DC locked","AC verrouillé":"AC locked","verrouillé":"locked","Rien à verrouiller : les remarques sont vides.":"Nothing to lock: the remarks are empty.",
+"Compteur":"Meter","Compteur vert":"Green meter","Réseau électrique":"Electrical grid","Réseau":"Network","Protections":"Protections","Protections électriques":"Electrical protections","Distances":"Distances","Technique":"Technical",
+"Onduleur → TGBT":"Inverter → main board","Borne → TGBT":"Charger → main board","Onduleur → Tableau div.":"Inverter → sub-board","Disjoncteur général":"Main breaker","Disj. général":"Main breaker","Ampérage disjoncteur général":"Main breaker rating",
+"Monophasé 230V":"Single-phase 230V","Triphasé 3×230V":"Three-phase 3×230V","Triphasé 3×400+N":"Three-phase 3×400+N","Batterie incluse":"Battery included","Batterie installée":"Battery installed","Borne recharge":"EV charger",
+"Energy meter inclus":"Energy meter included","Autres accessoires":"Other accessories","Accessoires":"Accessories","Emplacement":"Location","Hauteur":"Height","Haut. corniche":"Eaves height","Haut. toit plat":"Flat roof height",
+"Fermer le panneau":"Close panel","Échap fermer":"Esc to close","↑↓ naviguer":"↑↓ navigate","↵ ouvrir":"↵ open","précédent":"previous","Suivant":"Next","Précédent":"Previous",
+"Supprimer cet onduleur":"Delete this inverter","Supprimer onduleur":"Delete inverter","Supprimer batterie":"Delete battery","Supprimer borne":"Delete charger","Supprimer ce string":"Delete this string","Supprimer ce string et ses relevés ?":"Delete this string and its readings?",
+"Supprimer cette toiture":"Delete this roof","Supprimer cette clôture de journée ?":"Delete this day closure?","Supprimer ce type et toutes ses données":"Delete this type and all its data","Supprimer ?":"Delete?",
+"Ajouter une toiture":"Add a roof","2ème type de panneaux":"2nd panel type","2ème type de toiture":"2nd roof type","Deuxième type de panneaux":"Second panel type","Panneaux 2":"Panels 2",
+"Veuillez":"Please","Chargement du dossier…":"Loading the file…","Référence chantier manquante dans l'URL.":"Site reference missing from the URL.","Feuille introuvable.":"Sheet not found.","Client inconnu":"Unknown client","Date inconnue":"Unknown date",
+"Heure":"Time","min":"min","visite":"visit","visites":"visits","intervention":"intervention","interventions":"interventions","journée clôturée":"day closed","journées clôturées":"days closed",
+"Nous vous remercions pour votre confiance et restons à votre disposition.":"Thank you for your trust. We remain at your disposal.","Retour à l'édition":"Back to editing"
+};
+var RULES = [
+ [/^Notifier · fin de l'étape (.+)$/, function(m){ return "Notify · end of " + m[1] + " stage"; }],
+ [/^Note sur (.+)$/, function(m){ return "Note on " + core(m[1]); }],
+ [/^Notifier · journée clôturée$/, function(){ return "Notify · day closed"; }],
+ [/^Clôturer le chantier (DC|AC) et verrouiller la page$/, function(m){ return "Close the " + m[1] + " site and lock the page"; }],
+ [/^(\d+) (visite|visites)$/, function(m){ return m[1] + (m[1]==="1"?" visit":" visits"); }],
+ [/^(\d+) (intervention|interventions)$/, function(m){ return m[1] + (m[1]==="1"?" intervention":" interventions"); }],
+ [/^Supprimer «\s*(.*)\s*» \?$/, function(m){ return "Delete “" + m[1] + "”?"; }]
+];
+
+  var LOW = {}; Object.keys(D).forEach(function(k){ LOW[k.toLowerCase()] = D[k]; });
+  var cache = {};
+  var LEAD = /^(?:[^\p{L}\p{N}]|\p{Extended_Pictographic}|\uFE0F)*/u;
+  var EDGE = /^((?:[^\p{L}\p{N}]|\p{Extended_Pictographic}|\uFE0F)*)([\s\S]*?)([^\p{L}\p{N}]*)$/u;
+  function look(k){ return D[k] !== undefined ? D[k] : LOW[k.toLowerCase()]; }
+  function core(t){
+    var h = look(t); if (h !== undefined) return h;
+    var lead = LEAD.exec(t)[0], rest = t.slice(lead.length);
+    if (rest && rest !== t) { h = look(rest); if (h !== undefined) return lead + h; }
+    var m = EDGE.exec(t);
+    if (m && m[2] && m[2] !== rest) { h = look(m[2]); if (h !== undefined) return m[1] + h + m[3]; }
+    for (var i = 0; i < RULES.length; i++) { var r = RULES[i][0].exec(t); if (r) { var v = RULES[i][1](r); if (v) return v; } }
+    if (t.indexOf(" · ") > 0) {
+      var parts = t.split(" · "), ch = false;
+      var np = parts.map(function(x){ var y = core(x); if (y !== x) ch = true; return y; });
+      if (ch) return np.join(" · ");
+    }
+    return t;
+  }
+  function tr(s){
+    if (!s || !/[A-Za-zÀ-ÿ]/.test(s)) return s;
+    if (cache[s] !== undefined) return cache[s];
+    var t = s.trim(), c = core(t), out = c === t ? s : s.replace(t, c);
+    cache[s] = out; return out;
+  }
+  window.wgeTr = tr;
+  var SKIP = { SCRIPT:1, STYLE:1, TEXTAREA:1, NOSCRIPT:1, CODE:1 };
+  var ATTRS = ["placeholder","title","aria-label","alt"];
+  function doText(n){
+    var p = n.parentNode; if (!p || SKIP[p.nodeName]) return;
+    var v = n.nodeValue, o = tr(v); if (o !== v) n.nodeValue = o;
+  }
+  function doEl(el){
+    if (el.nodeType !== 1 || el.nodeName === "SCRIPT" || el.nodeName === "STYLE") return;
+    for (var i = 0; i < ATTRS.length; i++) { var a = el.getAttribute(ATTRS[i]); if (a) { var o = tr(a); if (o !== a) el.setAttribute(ATTRS[i], o); } }
+    if (el.nodeName === "INPUT" && (el.type === "button" || el.type === "submit") && el.value) { var ov = tr(el.value); if (ov !== el.value) el.value = ov; }
+  }
+  function walk(root){
+    if (root.nodeType === 3) { doText(root); return; }
+    if (root.nodeType !== 1) return;
+    doEl(root);
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, null);
+    var n; while ((n = w.nextNode())) { if (n.nodeType === 3) doText(n); else doEl(n); }
+  }
+  function start(){
+    walk(document.body);
+    new MutationObserver(function(muts){
+      for (var i = 0; i < muts.length; i++) {
+        var m = muts[i];
+        if (m.type === "characterData") doText(m.target);
+        else if (m.type === "attributes") doEl(m.target);
+        else for (var j = 0; j < m.addedNodes.length; j++) walk(m.addedNodes[j]);
+      }
+    }).observe(document.body, { childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:ATTRS });
+  }
+  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
+  // Boîtes de dialogue natives
+  ["alert","confirm","prompt"].forEach(function(k){
+    var f = window[k]; window[k] = function(msg){ var a = Array.prototype.slice.call(arguments); if (typeof msg === "string") a[0] = msg.split("\n").map(tr).join("\n"); return f.apply(window, a); };
+  });
 })();
 </script>
 <script type="text/babel">
@@ -12909,6 +13174,9 @@ function App() {
                 <button type="button" className="ui2-sheet-item" onClick={function(){ ui2SetEnabled(false); }}>
                   <Ui2Icon name="layout" />Revenir à l'interface classique
                 </button>
+                <button type="button" className="ui2-sheet-item" onClick={function(){ window.wgeSetLang(window.WGE_LANG === "en" ? "fr" : "en"); }}>
+                  🌐 {window.WGE_LANG === "en" ? "Français" : "English"}
+                </button>
                 {user && (
                   <button type="button" className="ui2-sheet-item is-danger" onClick={function(){ setUi2Menu(false); window.wgeSignOut(); }}>
                     <Ui2Icon name="logout" />Déconnexion
@@ -13085,6 +13353,12 @@ function App() {
                     📁 Documents
                   </button>
                 )}
+                <button onClick={function(){ window.wgeSetLang(window.WGE_LANG === "en" ? "fr" : "en"); }}
+                  style={{ width:"100%", padding:"10px 14px", background:"none", border:"none",
+                    textAlign:"left", fontSize:13, color:"#444", cursor:"pointer",
+                    display:"flex", alignItems:"center", gap:8, fontFamily:"inherit" }}>
+                  🌐 {window.WGE_LANG === "en" ? "Français" : "English"}
+                </button>
                 <button onClick={function(){ window.wgeSignOut(); }}
                   style={{ width:"100%", padding:"10px 14px", background:"none", border:"none",
                     textAlign:"left", fontSize:13, color:"#c0392b", cursor:"pointer",
